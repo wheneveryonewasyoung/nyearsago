@@ -2,9 +2,10 @@
 // 새 연도/아이템을 추가한 뒤 PR 올리기 전에 돌려보세요. CI에서도 실행됩니다.
 import { YEARS, YEAR_LIST } from '../src/data/years/index.js';
 import { ITEMS, getItem } from '../src/data/items.js';
+import { SHOPS, COMMON_SHOPS } from '../src/data/shops.js';
 
 const PROPS = ['hotteok', 'distancing', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
-const REQUIRED = ['year', 'song', 'chart', 'scene', 'led', 'signs', 'fillers', 'busAd', 'phone', 'posts', 'replies', 'chatter', 'greet', 'names', 'npcLooks', 'school', 'food', 'conv', 'cosmetics', 'bgm'];
+const REQUIRED = ['year', 'song', 'chart', 'scene', 'led', 'signs', 'shops', 'busAd', 'posters', 'chatter', 'greet', 'names', 'npcLooks', 'school', 'conv', 'cosmetics', 'bgm'];
 const errors = [];
 const err = (y, m) => errors.push(`[${y}] ${m}`);
 
@@ -12,10 +13,16 @@ for (const y of YEAR_LIST) {
   const Y = YEARS[y];
   for (const k of REQUIRED) if (Y[k] == null) err(y, `필수 필드 없음: ${k}`);
   if (Y.year !== y) err(y, 'year 값이 파일과 다름');
-  if ((Y.posts || []).length < 5) err(y, 'posts는 5개 이상 필요');
+  if ((Y.posters || []).length < 4) err(y, 'posters는 4개 이상 필요');
+  if ((Y.shops || []).length !== 4) err(y, 'shops(연도 전용 가게)는 정확히 4개');
+  for (const k of Y.shops || []) {
+    if (!SHOPS[k]) err(y, `shops: data/shops.js에 없는 가게 ${k}`);
+    if (COMMON_SHOPS.includes(k)) err(y, `shops: ${k}는 공통 가게라 넣지 않아도 됨`);
+  }
+  for (const k of ['drinks', 'snacks']) if (!Array.isArray(Y.conv?.[k])) err(y, `conv.${k} 배열 필요`);
   for (const lk of Y.npcLooks || [])
     for (const slot of Object.keys(ITEMS)) if (!getItem(slot, lk[slot])) err(y, `npcLooks: 없는 아이템 ${slot}:${lk[slot]}`);
-  for (const c of Y.conv || [])
+  for (const c of [...(Y.conv?.drinks || []), ...(Y.conv?.snacks || [])])
     for (const [slot, id] of Object.entries(c.equip || {})) if (!getItem(slot, id)) err(y, `conv.equip: 없는 아이템 ${slot}:${id}`);
   for (const p of Y.props || []) if (!PROPS.includes(p)) err(y, `props: 없는 소품 ${p}`);
   const b = Y.bgm || {};

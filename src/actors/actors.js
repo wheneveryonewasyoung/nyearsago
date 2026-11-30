@@ -1,8 +1,9 @@
 import { THREE, scene } from '../core/engine.js';
 import { esc, rnd } from '../core/utils.js';
 import { YEARS } from '../data/years/index.js';
-import { LOOKS, getItem } from '../data/items.js';
-import { colliders } from '../world/static.js';
+import { DEFAULT_OUTFIT, getItem } from '../data/items.js';
+import { MAP } from '../world/map.js';
+import { STREET_WANDER } from '../world/static.js';
 import { buildAvatar, HAIRS } from './avatar.js';
 
 /*
@@ -11,7 +12,7 @@ import { buildAvatar, HAIRS } from './avatar.js';
  */
 
 const labels = document.getElementById('labels');
-const NPC_COUNT = 16;
+const NPC_COUNT = 14;
 
 export function makeActor(outfit, gender, hair, name, me = false) {
   const a = {
@@ -30,6 +31,7 @@ export function makeActor(outfit, gender, hair, name, me = false) {
     bubbleUntil: 0,
     wave: 0,
     phone: false,
+    idle: false,
   };
   a.group = buildAvatar(outfit, gender, hair);
   scene.add(a.group);
@@ -47,6 +49,7 @@ export function rebuildActor(a) {
   a.group = buildAvatar(a.outfit, a.gender, a.hair);
   a.group.position.copy(old.position);
   a.group.rotation.y = old.rotation.y;
+  a.group.visible = old.visible;
   scene.remove(old);
   old.traverse((o) => o.geometry && o.geometry.dispose());
   scene.add(a.group);
@@ -57,6 +60,14 @@ export function removeActor(a) {
   a.group.traverse((o) => o.geometry && o.geometry.dispose());
   if (a.bubble) a.bubble.remove();
   if (a.tag) a.tag.remove();
+}
+
+export function setActorVisible(a, v) {
+  a.group.visible = v;
+  if (!v && a.bubble) {
+    a.bubble.remove();
+    a.bubble = null;
+  }
 }
 
 /** 말풍선. whisper=true면 어두운 '수군수군' 스타일 */
@@ -73,25 +84,46 @@ export function say(a, text, whisper = false, dur = 3400, small = '') {
   a.bubbleUntil = performance.now() + dur;
 }
 
-export const player = makeActor({ ...LOOKS[0].m }, 'm', HAIRS[0], '', true);
+export const player = makeActor({ ...DEFAULT_OUTFIT }, 'm', HAIRS[0], '', true);
 player.tag.hidden = true;
 
-/** 현재 연도의 NPC 목록 (배열 자체를 교체하지 않고 내용만 바꿈) */
+/** 지금 맵에 있는 NPC (배열 자체는 유지하고 내용만 바꿈) */
 export const npcs = [];
 
-export function spawnNPCs(year) {
+const genderFor = (lk) =>
+  getItem('bottom', lk.bottom).s === 'skirt' ? 'f' : Math.random() < 0.5 ? 'f' : 'm';
+
+/** 맵용 NPC 하나 추가 (실내 직원·손님 등) */
+export function addNPC(lk, { x = 0, z = 0, heading = 0, idle = false, name = '', staff = false } = {}) {
+  const a = makeActor({ ...lk }, genderFor(lk), rnd(HAIRS), name);
+  a.pos.set(x, 0, z);
+  a.heading = heading;
+  a.group.rotation.y = heading;
+  a.group.position.copy(a.pos);
+  a.idle = idle;
+  a.staff = staff;
+  npcs.push(a);
+  return a;
+}
+
+export function clearNPCs() {
   npcs.forEach(removeActor);
   npcs.length = 0;
+}
+
+export function spawnStreetNPCs(year) {
+  clearNPCs();
   const Y = YEARS[year];
+  const W = STREET_WANDER;
   for (let i = 0; i < NPC_COUNT; i++) {
-    const lk = { ...Y.npcLooks[i % Y.npcLooks.length] };
-    const g = getItem('bottom', lk.bottom).s === 'skirt' ? 'f' : Math.random() < 0.5 ? 'f' : 'm';
-    const a = makeActor(lk, g, rnd(HAIRS), Y.names[i % Y.names.length]);
-    a.pos.set(-38 + Math.random() * 78, 0, -4 + Math.random() * 8);
-    a.group.position.copy(a.pos);
-    a.heading = Math.random() * 6.28;
-    a.idle = i % 6 === 0; // 제자리에서 폰 보는 NPC
-    npcs.push(a);
+    const a = addNPC(Y.npcLooks[i % Y.npcLooks.length], {
+      x: W.x0 + Math.random() * (W.x1 - W.x0),
+      z: W.z0 + Math.random() * (W.z1 - W.z0),
+      heading: Math.random() * 6.28,
+      idle: i % 6 === 0, // 제자리에서 폰 보는 NPC
+      name: Y.names[i % Y.names.length],
+    });
+    a.phone = a.idle;
   }
 }
 
@@ -108,12 +140,11 @@ export function nearestNPC(r) {
   return best;
 }
 
-/* ---------- 이동/충돌 ---------- */
-export const BOUNDS = { x0: -43.4, x1: 43.5, z0: -14.5, z1: 14.5 };
-
+/* ---------- 이동/충돌 (현재 MAP 기준) ---------- */
 export function blocked(x, z) {
-  if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return true;
-  for (const c of colliders)
+  const b = MAP.bounds;
+  if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return true;
+  for (const c of MAP.colliders)
     if (x > c.x0 - 0.35 && x < c.x1 + 0.35 && z > c.z0 - 0.35 && z < c.z1 + 0.35) return true;
   return false;
 }
@@ -167,17 +198,18 @@ export function stepActor(a, dt) {
   p.head.rotation.x = a.phone ? 0.35 : 0;
 }
 
-/** NPC 배회: 목적지가 없으면 잠깐 쉬었다가 근처 거리 위 아무 곳으로 */
+/** NPC 배회: 목적지가 없으면 잠깐 쉬었다가 MAP.wander 영역 안 아무 곳으로 */
 export function wanderNPC(n, dt, range = 18) {
-  if (n.target) return;
+  if (n.target || n.idle) return;
   n.wait -= dt;
-  if (n.wait > 0 || n.idle) return;
+  if (n.wait > 0) return;
+  const W = MAP.wander;
   let tx;
   let tz;
   let tries = 0;
   do {
-    tx = n.pos.x + (Math.random() - 0.5) * range;
-    tz = (Math.random() - 0.5) * 8;
+    tx = Math.min(W.x1, Math.max(W.x0, n.pos.x + (Math.random() - 0.5) * range));
+    tz = W.z0 + Math.random() * (W.z1 - W.z0);
     tries++;
   } while (blocked(tx, tz) && tries < 8);
   if (!blocked(tx, tz)) n.target = new THREE.Vector3(tx, 0, tz);
