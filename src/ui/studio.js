@@ -1,4 +1,5 @@
 import { THREE } from '../core/engine.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { buildAvatar } from '../actors/avatar.js';
 
 /*
@@ -7,17 +8,20 @@ import { buildAvatar } from '../actors/avatar.js';
  */
 const canvas = document.getElementById('studio');
 const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-r.outputColorSpace = THREE.LinearSRGBColorSpace;
+r.outputColorSpace = THREE.SRGBColorSpace;
+r.toneMapping = THREE.ACESFilmicToneMapping;
 r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 const sc = new THREE.Scene();
-sc.add(new THREE.HemisphereLight(0xffffff, 0xb7a98c, 0.75 * Math.PI));
-const key = new THREE.DirectionalLight(0xfff4e0, 0.75 * Math.PI);
+sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+sc.environmentIntensity = 0.5;
+sc.add(new THREE.HemisphereLight(0xffffff, 0xb7a98c, 1.2));
+const key = new THREE.DirectionalLight(0xfff4e0, 2.2);
 key.position.set(2, 4, 5);
 sc.add(key);
 const base = new THREE.Mesh(
   new THREE.CylinderGeometry(0.75, 0.8, 0.1, 32),
-  new THREE.MeshLambertMaterial({ color: 0xe8e2d4 }),
+  new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.6 }),
 );
 base.position.y = -0.05;
 sc.add(base);

@@ -21,7 +21,16 @@ import { closeInventory } from '../ui/inventory.js';
  * 각 가게의 내용은 src/interiors/<가게>.js 의 build(ctx)가 만든다 — ctx 설명은 docs/INTERIORS.md
  */
 const labels = document.getElementById('labels');
-const INDOOR = { sun: 0xfff1dc, sunIntensity: 0.5, hemi: 0.72, sunPos: [3, 14, 10] };
+const INDOOR = {
+  sun: 0xfff1dc,
+  sunIntensity: 0.55,
+  hemi: 0.65,
+  sunPos: [3, 14, 10],
+  exposure: 0.85,
+  env: 0.4,
+  bloom: 0.2,
+  indoor: true,
+};
 const EXIT_R = 1.0;
 
 let room = null;

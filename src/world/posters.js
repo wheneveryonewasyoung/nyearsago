@@ -76,7 +76,7 @@ export function posterTex(p) {
 export function addPoster(parent, p, x, y, z, rotY = 0, wd = 1.2, ht = 1.8) {
   const m = new THREE.Mesh(
     new THREE.PlaneGeometry(wd, ht),
-    new THREE.MeshLambertMaterial({ map: posterTex(p) }),
+    new THREE.MeshStandardMaterial({ map: posterTex(p), roughness: 0.55 }),
   );
   m.position.set(x, y, z);
   m.rotation.y = rotY;

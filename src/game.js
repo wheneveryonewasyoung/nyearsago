@@ -1,4 +1,5 @@
-import { THREE, renderer, scene, camera, canvas, sun } from './core/engine.js';
+import { THREE, scene, camera, canvas, sun, composer, resizeRenderer } from './core/engine.js';
+import { FRONT_Z } from './world/static.js';
 import { $, rnd } from './core/utils.js';
 import { S, saveProfile } from './core/state.js';
 import { YEARS } from './data/years/index.js';
@@ -14,7 +15,8 @@ import { toggleInventory, closeInventory, isInventoryOpen } from './ui/inventory
 import { initIntro, refreshIntro, resetOutfit } from './ui/intro.js';
 
 /* ---------- 튜닝 값 ---------- */
-const CAM_DEFAULT = { theta: Math.PI / 2, phi: 1.16, dist: 13 };
+const CAM_DEFAULT = { theta: Math.PI / 2, phi: 1.36, dist: 12 };
+const LOOK_Y = 2.1;
 const CAM_LIMITS = { phiMin: 0.45, phiMax: 1.42, distMin: 5, distMax: 24 };
 const PLAYER_START = { x: 8, z: 0 };
 const INTRO_SPOT = { x: 0, z: 10 }; // 교차로 북쪽 (NPC 동선과 떨어진 곳)
@@ -233,7 +235,7 @@ function layoutIntroCam() {
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  renderer.setSize(w, h, false);
+  resizeRenderer(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (!S.started) layoutIntroCam();
@@ -312,6 +314,23 @@ function ambient(dt) {
   }
 }
 
+/** 거리에서 카메라가 건물 안으로 들어가면 거리 쪽으로 당김 (건물 정면 |z| = FRONT_Z) */
+function keepCameraOutOfBuildings() {
+  const lim = FRONT_Z - 0.4;
+  const p = camera.position;
+  const inCross = Math.abs(p.x) < 4.4 && Math.abs(cam.look.x) < 4.4;
+  const inEast = p.x > 34;
+  if (Math.abs(p.z) <= lim || inCross || inEast) return;
+  const dz = p.z - cam.look.z;
+  if (Math.abs(dz) < 1e-3) return;
+  const t = (Math.sign(p.z) * lim - cam.look.z) / dz;
+  if (t > 0 && t < 1) {
+    p.x = cam.look.x + (p.x - cam.look.x) * t;
+    p.z = cam.look.z + dz * t;
+    p.y = cam.look.y + (p.y - cam.look.y) * t + (1 - t) * 3; // 가까워진 만큼 조금 위에서
+  }
+}
+
 /** 가장 가까운 상호작용 지점 → 하단 버튼 */
 function nearHotspot() {
   let near = null;
@@ -355,13 +374,14 @@ function frame(now) {
       cam.theta += (MAP.camera.theta - cam.theta) * k;
       cam.phi += (MAP.camera.phi - cam.phi) * k;
     }
-    cam.look.lerp(tmp.set(player.pos.x, 1.2, player.pos.z), Math.min(1, dt * 6));
+    cam.look.lerp(tmp.set(player.pos.x, MAP.camera ? 1.2 : LOOK_Y, player.pos.z), Math.min(1, dt * 6));
     const dist = MAP.camera ? Math.min(cam.dist, MAP.camera.dist) : cam.dist;
     camera.position.set(
       cam.look.x + dist * Math.sin(cam.phi) * Math.sin(cam.theta),
       cam.look.y + dist * Math.cos(cam.phi),
       cam.look.z + dist * Math.sin(cam.phi) * Math.cos(cam.theta),
     );
+    if (MAP.kind === 'street') keepCameraOutOfBuildings();
     camera.lookAt(cam.look);
     projectActor(player, 2.15, player.tag);
     // 실내 상호작용 이름표 + 바닥 링 깜빡임
@@ -406,7 +426,7 @@ function frame(now) {
   const off = sun.userData.offset || [30, 45, 20];
   sun.target.position.set(cam.look.x, 0, cam.look.z);
   sun.position.set(cam.look.x + off[0], off[1], cam.look.z + off[2]);
-  renderer.render(scene, camera);
+  composer.render();
   requestAnimationFrame(frame);
 }
 

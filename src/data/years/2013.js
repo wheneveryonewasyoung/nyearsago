@@ -11,7 +11,18 @@ export default {
     ['봄봄봄', '로이킴'],
     ['눈물', '리쌍'],
   ],
-  scene: { sky: 0xcfe2e8, sun: 0xfff0d2, sunIntensity: 0.78, hemi: 0.55, sunPos: [30, 45, 22], glow: 0.15 },
+  scene: {
+    sky: 0xdbe8ef,
+    skyTop: 0x6fa6dc,
+    sun: 0xfff3df,
+    sunIntensity: 1.0,
+    hemi: 0.5,
+    sunPos: [30, 50, 25],
+    exposure: 1.0,
+    env: 0.45,
+    bloom: 0.15,
+    glow: 0.15,
+  },
   led: { text: '2013 은행동 · 으능정이 거리', from: '#ff5a7a', to: '#ffd23f' },
   signs: [
     ['#d7262b', '#fff'],
@@ -19,6 +30,23 @@ export default {
     ['#1f5fae', '#fff'],
     ['#1b8a4c', '#fff'],
     ['#f4f1ea', '#d7262b'],
+  ],
+  /** 간판 스타일: panel(아크릴 판) | flat(무광) | channel(어두운 바탕 + 빛나는 글자) */
+  signStyle: ['panel', 'panel', 'panel', 'flat'],
+  /** 들어갈 수 없는 건물 1층 가게 이름 4곳 */
+  fillers: ['안경점', '신발 편집숍', '휴대폰 대리점', '액세서리'],
+  /** 위층 세입자 (창문 시트지·돌출간판) */
+  uppers: [
+    '영어학원',
+    '당구장',
+    '노래연습장',
+    '치과',
+    '태권도',
+    '호프',
+    '미용실',
+    '수학학원',
+    'DVD방',
+    '만화방',
   ],
   /** 이 해에만 있는 가게 4곳 (src/interiors/shops2013.js) */
   shops: ['pcbang', 'phoneshop', 'arcade', 'album'],
