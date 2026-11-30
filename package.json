@@ -1,0 +1,24 @@
+{
+  "name": "nyearsago",
+  "private": true,
+  "version": "0.1.0",
+  "description": "그때 그 거리 — 연도별 대전 은행동을 걸으며 그 시절을 되돌아보는 웹앱",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-data.mjs",
+    "format": "prettier --write \"src/**/*.{js,css}\" index.html"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2",
+    "vite": "6.4.6"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

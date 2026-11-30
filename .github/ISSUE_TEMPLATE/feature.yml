@@ -1,0 +1,23 @@
+name: 기능 제안
+description: 새 기능이나 개선 아이디어
+labels: [feature]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇을 만들까요
+      description: 사용자가 겪을 장면으로 설명해 주세요
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options: [월드/3D, 아바타/의상, 연도 데이터, UI/휴대폰, 오디오, 백엔드/로그인, 기타]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 조건
+      placeholder: '- [ ] ...'

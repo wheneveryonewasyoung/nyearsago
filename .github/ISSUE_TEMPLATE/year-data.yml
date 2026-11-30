@@ -1,0 +1,25 @@
+name: 연도 데이터 · 고증
+description: 새 연도 추가, 유행/노래/간판 고증 수정
+labels: [data]
+body:
+  - type: input
+    id: year
+    attributes:
+      label: 연도
+      placeholder: '2016'
+    validations:
+      required: true
+  - type: textarea
+    id: content
+    attributes:
+      label: 추가/수정할 내용
+      description: 노래, 유행 의상, 간판, SNS 게시글, 급식 메뉴 등
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 출처
+      description: 기사·차트 링크 등. 출처 없는 고증은 머지하지 않아요
+    validations:
+      required: true

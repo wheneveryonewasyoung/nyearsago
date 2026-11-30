@@ -1,0 +1,22 @@
+name: 버그 신고
+description: 화면이 깨지거나 동작이 이상할 때
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 어떤 문제인가요
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      placeholder: "1. 2020년 선택\n2. 옷가게 들어가기\n3. ..."
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 기기 / 브라우저
+      placeholder: 예) iPhone 15 Safari, Windows Chrome
