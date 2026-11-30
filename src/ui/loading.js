@@ -6,11 +6,14 @@ import { $ } from '../core/utils.js';
  */
 const el = $('#fade');
 const bar = $('#loadBar');
+const text = el.querySelector('.load span');
 let busy = false;
 
-export function withLoading(work) {
+/** label: 로딩 바 위 문구 (예: '12층으로 올라가는 중') */
+export function withLoading(work, label = '불러오는 중') {
   if (busy) return;
   busy = true;
+  if (text) text.textContent = label;
   bar.style.transition = 'none';
   bar.style.width = '0%';
   void bar.offsetWidth;

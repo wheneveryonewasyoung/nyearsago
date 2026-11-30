@@ -257,19 +257,93 @@ export function windowGridTex(seed, base = '#cfc8bb', litRatio = 0.15) {
 }
 
 /* ---------- 간판 ---------- */
-function fitText(g, text, maxW, size, minSize = 18) {
-  g.font = `${size}px ${SIGN_FONT}`;
+function fitText(g, text, maxW, size, minSize = 18, family = SIGN_FONT, weight = '') {
+  g.font = `${weight}${size}px ${family}`;
   while (g.measureText(text).width > maxW && size > minSize) {
     size -= 2;
-    g.font = `${size}px ${SIGN_FONT}`;
+    g.font = `${weight}${size}px ${family}`;
   }
   return size;
+}
+
+/** 간판 글꼴: 기본(두꺼운 손글씨풍) · sans(반듯한 고딕) · light(얇은 고딕, 미니멀 브랜드) */
+const SIGN_FAMILIES = {
+  default: ['', SIGN_FONT],
+  sans: ['700 ', '"Noto Sans KR", sans-serif'],
+  light: ['400 ', '"Noto Sans KR", sans-serif'],
+};
+
+/**
+ * 간판 앞에 붙는 단순한 자체 도형(실제 브랜드 로고 아님).
+ * kind: leaf · heart · cup · flame · star · drop · circle · bar · bolt · film
+ */
+function drawMark(g, kind, cx, cy, r, color) {
+  g.save();
+  g.fillStyle = color;
+  g.strokeStyle = color;
+  g.lineWidth = r * 0.18;
+  g.beginPath();
+  if (kind === 'leaf') {
+    g.moveTo(cx - r, cy + r * 0.8);
+    g.quadraticCurveTo(cx - r, cy - r, cx + r, cy - r);
+    g.quadraticCurveTo(cx + r, cy + r * 0.8, cx - r, cy + r * 0.8);
+    g.fill();
+  } else if (kind === 'heart') {
+    g.moveTo(cx, cy + r);
+    g.bezierCurveTo(cx - r * 1.6, cy - r * 0.2, cx - r * 0.6, cy - r * 1.3, cx, cy - r * 0.4);
+    g.bezierCurveTo(cx + r * 0.6, cy - r * 1.3, cx + r * 1.6, cy - r * 0.2, cx, cy + r);
+    g.fill();
+  } else if (kind === 'cup') {
+    g.fillRect(cx - r * 0.7, cy - r * 0.5, r * 1.2, r * 1.2);
+    g.arc(cx + r * 0.55, cy + r * 0.05, r * 0.35, -Math.PI / 2, Math.PI / 2);
+    g.stroke();
+    g.fillRect(cx - r * 0.9, cy + r * 0.75, r * 1.6, r * 0.18);
+  } else if (kind === 'flame') {
+    g.moveTo(cx, cy - r * 1.1);
+    g.bezierCurveTo(cx + r * 1.2, cy - r * 0.1, cx + r * 0.7, cy + r, cx, cy + r);
+    g.bezierCurveTo(cx - r * 0.7, cy + r, cx - r * 1.1, cy, cx, cy - r * 1.1);
+    g.fill();
+  } else if (kind === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      const rr = i % 2 ? r * 0.45 : r;
+      g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    g.fill();
+  } else if (kind === 'drop') {
+    g.moveTo(cx, cy - r);
+    g.bezierCurveTo(cx + r, cy, cx + r * 0.8, cy + r, cx, cy + r);
+    g.bezierCurveTo(cx - r * 0.8, cy + r, cx - r, cy, cx, cy - r);
+    g.fill();
+  } else if (kind === 'bar') {
+    g.fillRect(cx - r * 0.25, cy - r, r * 0.5, r * 2);
+  } else if (kind === 'bolt') {
+    g.moveTo(cx + r * 0.2, cy - r);
+    g.lineTo(cx - r * 0.6, cy + r * 0.15);
+    g.lineTo(cx, cy + r * 0.15);
+    g.lineTo(cx - r * 0.2, cy + r);
+    g.lineTo(cx + r * 0.6, cy - r * 0.15);
+    g.lineTo(cx, cy - r * 0.15);
+    g.closePath();
+    g.fill();
+  } else if (kind === 'film') {
+    g.fillRect(cx - r, cy - r * 0.7, r * 2, r * 1.4);
+    g.fillStyle = 'rgba(0,0,0,.55)';
+    for (let i = 0; i < 4; i++) {
+      g.fillRect(cx - r * 0.85 + i * r * 0.5, cy - r * 0.6, r * 0.25, r * 0.2);
+      g.fillRect(cx - r * 0.85 + i * r * 0.5, cy + r * 0.4, r * 0.25, r * 0.2);
+    }
+  } else {
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
 }
 
 /**
  * 가로 간판. style: 'panel'(아크릴 판) | 'channel'(어두운 바탕 + 빛나는 글자) | 'flat'(무광)
  */
-export function signTex(text, bg, fg, { style = 'panel', sub = '' } = {}) {
+export function signTex(text, bg, fg, { style = 'panel', sub = '', font = 'default', mark = null } = {}) {
   return texCanvas(1024, 192, (g, w, h) => {
     if (style === 'channel') {
       g.fillStyle = '#1b1c1e';
@@ -281,15 +355,22 @@ export function signTex(text, bg, fg, { style = 'panel', sub = '' } = {}) {
       g.fillStyle = gr;
       g.fillRect(0, 0, w, h);
     }
-    g.fillStyle = style === 'channel' ? bg : fg;
+    const ink = style === 'channel' ? bg : fg;
+    g.fillStyle = ink;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    fitText(g, text, w * 0.86, 128);
+    const [weight, family] = SIGN_FAMILIES[font] || SIGN_FAMILIES.default;
+    const markW = mark ? 120 : 0;
+    const size = fitText(g, text, w * 0.86 - markW, font === 'default' ? 128 : 112, 18, family, weight);
+    const tw = g.measureText(text).width;
+    const ty = h / 2 + (sub ? -10 : 6);
+    const tx = w / 2 + markW / 2;
+    if (mark) drawMark(g, mark, tx - tw / 2 - 64, ty - 4, Math.min(48, size * 0.42), ink);
     if (style === 'panel') {
       g.shadowColor = 'rgba(0,0,0,.25)';
       g.shadowOffsetY = 4;
     }
-    g.fillText(text, w / 2, h / 2 + (sub ? -10 : 6));
+    g.fillText(text, tx, ty);
     g.shadowColor = 'transparent';
     if (sub) {
       g.font = `34px ${SIGN_FONT}`;

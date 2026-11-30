@@ -7,9 +7,11 @@ import * as common from './common.js';
 import * as y2013 from './shops2013.js';
 import * as y2020 from './shops2020.js';
 import * as y2026 from './shops2026.js';
+import * as apartment from './apartment.js';
+import * as cinema from './cinema.js';
 
 export const INTERIORS = Object.fromEntries(
-  [common, y2013, y2020, y2026].flatMap((mod) =>
+  [common, y2013, y2020, y2026, apartment, cinema].flatMap((mod) =>
     Object.values(mod)
       .filter((v) => v && v.key && v.build)
       .map((v) => [v.key, v]),

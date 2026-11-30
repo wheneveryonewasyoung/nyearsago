@@ -33,20 +33,59 @@ export default {
   signStyle: ['flat', 'panel', 'flat', 'flat'],
   /** 거리 간판 (패러디). 2020: 로드숍이 줄고 H&B·저가 커피·마라탕·흑당 열풍 */
   storefronts: {
-    conv: { name: 'QU', bg: '#ffffff', fg: '#6c2c91', style: 'panel', aframe: '마스크 입고' },
-    cloth: { name: 'TOPTEM', bg: '#ffffff', fg: '#d6202a', style: 'flat', aframe: '시즌 오프 세일' },
+    conv: { name: 'QU', bg: '#ffffff', fg: '#6c2c91', style: 'panel', font: 'sans', aframe: '마스크 입고' },
+    cloth: {
+      name: 'TOPTEM',
+      bg: '#ffffff',
+      fg: '#d6202a',
+      style: 'flat',
+      font: 'sans',
+      aframe: '시즌 오프 세일',
+    },
     karaoke: { name: '코인노래연습장', bg: '#222222', fg: '#ff5fa2', style: 'flat', aframe: '1곡 500원' },
-    cos: { name: '오리브영', bg: '#ffffff', fg: '#8cbf26', style: 'panel', aframe: '올영세일' },
+    cos: { name: '오리브영', bg: '#ffffff', fg: '#8cbf26', style: 'panel', font: 'sans', aframe: '올영세일' },
     pharmacy: { name: '하나약국', bg: '#2f9e5e', fg: '#ffffff', style: 'flat', aframe: '공적 마스크 판매' },
     bubbletea: { name: '타이거슈거', bg: '#1a1a1a', fg: '#e8c28a', style: 'panel', aframe: '흑당 버블티' },
     malatang: { name: '탕화쿵후', bg: '#c8102e', fg: '#ffd23f', style: 'panel' },
     mealkit: { name: '집밥키트24', bg: '#ff8a5b', fg: '#ffffff', style: 'flat' },
   },
   fillers: [
-    { name: '업떡', bg: '#d71920', fg: '#ffffff', aframe: '배달 가능' },
-    { name: '메가카피', bg: '#ffd400', fg: '#3b2a1a', aframe: '아메리카노 1,500' },
-    { name: '다이쏘', bg: '#e60012', fg: '#ffffff' },
-    { name: '공챠', bg: '#8c1d2b', fg: '#ffffff' },
+    { name: '업떡', bg: '#d71920', fg: '#ffffff', mark: 'flame', aframe: '배달 가능' },
+    { name: '메가카피', bg: '#ffd400', fg: '#3b2a1a', font: 'sans', aframe: '아메리카노 1,500' },
+    { name: '다이쏘', bg: '#e60012', fg: '#ffffff', font: 'sans' },
+    { name: '공챠', bg: '#8c1d2b', fg: '#ffffff', mark: 'drop' },
+  ],
+  /**
+   * 골목 끝 영화관. 2020: 코로나19 — 발열 체크·QR 출입명부·마스크·좌석 띄어앉기, 매점 아크릴 칸막이,
+   * 상영관 안 음식 섭취 자제 안내. 매표소는 매점과 통합되고 무인발권기·매점 키오스크가 중심.
+   */
+  cinema: {
+    name: 'CGW',
+    bg: '#e3131b',
+    fg: '#ffffff',
+    style: 'panel',
+    counter: false,
+    kiosks: 4,
+    snackKiosk: true,
+    covid: true,
+    ticket: '12,000원',
+    halls: ['1관', '2관', '3관', 'IMAX관'],
+  },
+  /** 2020 흥행 상위 (영진위 통합전산망). 코로나로 극장 관객은 전년 대비 약 74% 감소 */
+  movies: [
+    { title: '남산의 부장들', genre: 'thriller', when: '1월 개봉', note: '관객 475만 · 2020 흥행 1위' },
+    { title: '다만 악에서 구하소서', genre: 'action', when: '8월 개봉', note: '관객 436만' },
+    { title: '반도', genre: 'zombie', when: '7월 개봉', note: '관객 381만' },
+    { title: '테넷', genre: 'scifi', when: '8월 개봉', note: '관객 199만 · 외화 1위' },
+  ],
+  moreMovies: ['히트맨', '#살아있다', '강철비2: 정상회담', '담보'],
+  tv: [
+    { ch: 'TV조선', slot: '목요일 밤 · 오디션', title: '내일은 미스터트롯', kind: 'audition' },
+    { ch: 'tvN', slot: '토일 드라마', title: '사랑의 불시착', kind: 'drama' },
+    { ch: 'JTBC', slot: '금토 드라마', title: '부부의 세계', kind: 'drama' },
+    { ch: 'JTBC', slot: '금토 드라마', title: '이태원 클라쓰', kind: 'drama' },
+    { ch: 'MBC', slot: '토요일 저녁 · 예능', title: '놀면 뭐하니?', kind: 'variety' },
+    { ch: '뉴스', slot: '오후 · 특보', title: '코로나19 정례 브리핑', kind: 'news' },
   ],
   uppers: [
     '임대 문의',

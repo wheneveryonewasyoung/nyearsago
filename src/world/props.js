@@ -70,6 +70,11 @@ export const PROPS = {
     const bn = signBoard('사회적 거리두기 2m · 마스크 착용', '#2f7fd0', '#ffffff', 6, 1);
     bn.position.set(0, 7.5, 6.25);
     group.add(bn);
+    // 골목(영화관) 쪽에서 봐도 글자가 뒤집히지 않게 뒷면에도
+    const back = signBoard('사회적 거리두기 2m · 마스크 착용', '#2f7fd0', '#ffffff', 6, 1);
+    back.position.set(0, 7.5, 6.3);
+    back.rotation.y = Math.PI;
+    group.add(back);
   },
 
   /** 2026 공유 킥보드 */

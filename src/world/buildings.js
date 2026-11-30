@@ -191,7 +191,12 @@ export function buildShopBuilding(spec, look) {
 
   // 가로 간판 (빛남)
   const st = look.sign;
-  const signMap = signTex(st.text, st.bg, st.fg, { style: st.style, sub: st.sub });
+  const signMap = signTex(st.text, st.bg, st.fg, {
+    style: st.style,
+    sub: st.sub,
+    font: st.font,
+    mark: st.mark,
+  });
   const signIntensity = (st.style === 'channel' ? 0.5 : 0.25) + look.glow * (st.style === 'flat' ? 0.5 : 1.1);
   add(mesh(new THREE.BoxGeometry(w - 0.1, 1.15, 0.28), frameDark, 0, 4.12, front - 0.14));
   const sign = add(

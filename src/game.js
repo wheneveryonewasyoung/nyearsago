@@ -313,6 +313,19 @@ function keepCameraOutOfBuildings() {
   const p = camera.position;
   const inCross = Math.abs(p.x) < 4.4 && Math.abs(cam.look.x) < 4.4;
   const inEast = p.x > 34;
+  if (inCross && Math.abs(p.z) > 17.2) {
+    // 골목 끝 영화관·아파트 벽 안으로 카메라가 들어가지 않게
+    const dz0 = p.z - cam.look.z;
+    if (Math.abs(dz0) > 1e-3) {
+      const t0 = (Math.sign(p.z) * 17.2 - cam.look.z) / dz0;
+      if (t0 > 0 && t0 < 1) {
+        p.x = cam.look.x + (p.x - cam.look.x) * t0;
+        p.z = cam.look.z + dz0 * t0;
+        p.y = cam.look.y + (p.y - cam.look.y) * t0 + (1 - t0) * 3;
+      }
+    }
+    return;
+  }
   if (Math.abs(p.z) <= lim || inCross || inEast) return;
   const dz = p.z - cam.look.z;
   if (Math.abs(dz) < 1e-3) return;
@@ -443,8 +456,9 @@ export function boot() {
       MAP,
       player,
       setYear,
-      enter: (k) => enterShop(k, { x: player.pos.x, z: player.pos.z }, true),
+      enter: (k, p) => enterShop(k, { x: player.pos.x, z: player.pos.z }, true, p),
       leave: () => leaveShop(true),
+      cam,
       startGame,
     };
 }

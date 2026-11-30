@@ -911,3 +911,12 @@ kbd {
   border-radius: 99px;
   background: var(--ink);
 }
+
+/* 아파트 TV 크게 보기 */
+.tvview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #000;
+}

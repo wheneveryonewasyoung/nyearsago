@@ -38,8 +38,23 @@ export default {
    * 고증: 그 해에 실제로 있던 브랜드만. 2013은 화장품 로드숍 전성기
    */
   storefronts: {
-    conv: { name: 'GZ25', bg: '#ffffff', fg: '#0a64b4', style: 'panel', aframe: '1+1 행사' },
-    cloth: { name: 'SPOA', bg: '#141414', fg: '#ffffff', style: 'panel', aframe: 'F/W 신상 입고' },
+    conv: {
+      name: 'GZ25',
+      bg: '#ffffff',
+      fg: '#0a64b4',
+      style: 'panel',
+      font: 'sans',
+      mark: 'bar',
+      aframe: '1+1 행사',
+    },
+    cloth: {
+      name: 'SPOA',
+      bg: '#141414',
+      fg: '#ffffff',
+      style: 'panel',
+      font: 'sans',
+      aframe: 'F/W 신상 입고',
+    },
     karaoke: {
       name: '슈퍼스타 노래연습장',
       bg: '#1f5fae',
@@ -47,7 +62,14 @@ export default {
       style: 'panel',
       aframe: '1시간 만원',
     },
-    cos: { name: '애뛰드하우스', bg: '#f6b3c8', fg: '#5a2338', style: 'panel', aframe: '쿠션 팩트 세일' },
+    cos: {
+      name: '애뛰드하우스',
+      bg: '#f6b3c8',
+      fg: '#5a2338',
+      style: 'panel',
+      mark: 'heart',
+      aframe: '쿠션 팩트 세일',
+    },
     pcbang: { name: '레벨업 PC방', bg: '#111318', fg: '#6fb6ff', style: 'panel', aframe: '1시간 1,000원' },
     phoneshop: { name: 'LTE 폰마트', bg: '#d7262b', fg: '#ffffff', style: 'panel', aframe: 'LTE 공짜폰' },
     arcade: { name: '추억 오락실', bg: '#ff4f8b', fg: '#ffffff', style: 'panel' },
@@ -55,12 +77,45 @@ export default {
   },
   /** 들어갈 수 없는 건물 1층 간판 4곳 */
   fillers: [
-    { name: '업떡', bg: '#d71920', fg: '#ffffff', aframe: '업떡 세트' },
-    { name: '이니스프레', bg: '#1f6b3a', fg: '#ffffff' },
-    { name: '카페배네', bg: '#4a2c20', fg: '#f3e6d0', aframe: '아메리카노 3,500' },
-    { name: '파리바게또', bg: '#1d3c6e', fg: '#ffffff' },
+    { name: '업떡', bg: '#d71920', fg: '#ffffff', mark: 'flame', aframe: '업떡 세트' },
+    { name: '이니스프레', bg: '#1f6b3a', fg: '#ffffff', font: 'light', mark: 'leaf' },
+    { name: '카페배네', bg: '#4a2c20', fg: '#f3e6d0', mark: 'cup', aframe: '아메리카노 3,500' },
+    { name: '파리바게또', bg: '#1d3c6e', fg: '#ffffff', font: 'sans' },
   ],
   /** 위층 세입자 (창문 시트지·돌출간판) */
+  /**
+   * 골목 끝 영화관. 2013: 유인 매표소가 중심이고 옆에 무인발권기(인터넷 예매 출력·현장 구매)가 몇 대.
+   * 매점은 직원 주문. 가격은 분위기 예시.
+   */
+  cinema: {
+    name: 'CGW',
+    bg: '#e3131b',
+    fg: '#ffffff',
+    style: 'panel',
+    counter: true,
+    kiosks: 2,
+    snackKiosk: false,
+    covid: false,
+    ticket: '9,000원',
+    halls: ['1관', '2관', '3관', '4DX관'],
+  },
+  /** 상영관마다 1편 (2013 흥행 상위, 영진위 통합전산망 기준). 포스터는 글자 디자인만 */
+  movies: [
+    { title: '7번방의 선물', genre: 'drama', when: '1월 개봉', note: '관객 1,281만 · 2013 흥행 1위' },
+    { title: '설국열차', genre: 'scifi', when: '7월 개봉', note: '관객 934만' },
+    { title: '관상', genre: 'historical', when: '9월 개봉', note: '관객 913만' },
+    { title: '아이언맨 3', genre: 'action', when: '4월 개봉', note: '관객 900만 · 외화 1위' },
+  ],
+  /** 복도·외벽 포스터에만 붙는 다른 개봉작 */
+  moreMovies: ['베를린', '숨바꼭질', '감시자들', '은밀하게 위대하게', '더 테러 라이브', '변호인'],
+  /** 아파트 거실 TV 채널 */
+  tv: [
+    { ch: 'MBC', slot: '일요일 저녁 · 예능', title: '아빠! 어디가?', kind: 'variety' },
+    { ch: 'MBC', slot: '일요일 저녁 · 예능', title: '진짜 사나이', kind: 'variety' },
+    { ch: 'tvN', slot: '금토 드라마', title: '응답하라 1994', kind: 'drama' },
+    { ch: 'SBS', slot: '수목 드라마', title: '너의 목소리가 들려', kind: 'drama' },
+    { ch: 'MBC', slot: '토요일 저녁 · 예능', title: '무한도전', kind: 'variety' },
+  ],
   uppers: [
     '영어학원',
     '당구장',

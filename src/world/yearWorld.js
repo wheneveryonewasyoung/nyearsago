@@ -3,7 +3,9 @@ import { mergeStatic } from '../core/merge.js';
 import { YEARS } from '../data/years/index.js';
 import { SHOPS, COMMON_SHOPS, SLOTX, LAYOUT, shopInfo } from '../data/shops.js';
 import { shopPosters } from '../data/shopPosters.js';
-import { signTex, ledTex } from './textures.js';
+import { signTex, ledTex, texCanvas, SIGN_FONT } from './textures.js';
+import { posterTex } from './posters.js';
+import { cinemaPosters } from '../data/cinema.js';
 import { buildShopBuilding, aFrameSign, DEPTH } from './buildings.js';
 import {
   streetRoot,
@@ -15,6 +17,13 @@ import {
   school,
   schoolBodyMesh,
   SCHOOL_DOOR,
+  cinemaBodyMesh,
+  aptBodyMesh,
+  aptWindowMat,
+  CINEMA_DOOR,
+  APT_DOOR,
+  ALLEY_END_Z,
+  FIXED_CLICKABLES,
   STREET_BOUNDS,
   STREET_WANDER,
   STATIC_COLLIDERS,
@@ -115,7 +124,7 @@ export function buildYear(year, { onEnter }) {
   disposeTree(yearGroup);
   yearGroup = new THREE.Group();
   streetRoot.add(yearGroup);
-  streetClickables.length = 1; // 0: 학교
+  streetClickables.length = FIXED_CLICKABLES; // 학교 · 영화관 · 아파트
   streetColliders.length = STATIC_COLLIDERS;
   streetHotspots.length = 0;
 
@@ -136,6 +145,8 @@ export function buildYear(year, { onEnter }) {
         bg: info.bg || palette[0],
         fg: info.fg || palette[1],
         style: info.style || Y.signStyle[(i + (side > 0 ? 0 : 2)) % Y.signStyle.length],
+        font: info.font,
+        mark: info.mark,
       };
       let spec = { ...SPECS[base + i], w: w - 0.1 };
       if (spec.renovated && year >= spec.renovated.year)
@@ -221,6 +232,17 @@ export function buildYear(year, { onEnter }) {
   schoolSign.rotation.y = Math.PI;
   school.add(schoolSign);
 
+  buildCinemaFront(Y, onEnter);
+  const aptHs = {
+    id: 'apartment',
+    ...APT_DOOR,
+    label: `${SHOPS.apartment.name} · 아파트`,
+    verb: '집에 가기',
+    act: () => onEnter('apartment'),
+  };
+  streetHotspots.push(aptHs);
+  aptBodyMesh.userData.hotspot = aptHs;
+
   if (ledMat.map) ledMat.map.dispose();
   ledMat.map = ledTex(Y.led.text, Y.led.from, Y.led.to);
   ledMat.map.wrapS = THREE.RepeatWrapping;
@@ -233,6 +255,63 @@ export function buildYear(year, { onEnter }) {
 
   mergeStatic(yearGroup);
   applyStreetLights(year);
+}
+
+/** 영화관 정면: 연도별 간판 · 라이트박스 포스터 · (2020) 방역 안내 */
+function buildCinemaFront(Y, onEnter) {
+  const C = Y.cinema;
+  const z = ALLEY_END_Z - 0.12;
+  const plane = (w, h, map, x, y, glow = true) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      glow
+        ? new THREE.MeshBasicMaterial({ map, toneMapped: false })
+        : new THREE.MeshStandardMaterial({ map, roughness: 0.6 }),
+    );
+    m.position.set(x, y, z);
+    m.rotation.y = Math.PI;
+    yearGroup.add(m);
+    return m;
+  };
+  plane(
+    11,
+    2.4,
+    signTex(C.name, C.bg, C.fg, { style: C.style, sub: 'CINEMA', font: 'sans', mark: 'film' }),
+    0,
+    12.2,
+  );
+  // 입구 양옆 라이트박스: 상영작 4편
+  const posters = cinemaPosters(Y);
+  [-6.9, -4.6, 4.6, 6.9].forEach((x, i) => {
+    plane(1.7, 2.4, posterTex(posters[i % posters.length]), x, 2.3);
+  });
+  if (C.covid) {
+    const t = texCanvas(256, 320, (g, w, h) => {
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1f5fae';
+      g.fillRect(0, 0, w, 60);
+      g.fillStyle = '#fff';
+      g.font = `34px ${SIGN_FONT}`;
+      g.textAlign = 'center';
+      g.fillText('입장 전 확인', w / 2, 42);
+      g.fillStyle = '#222';
+      g.font = `30px ${SIGN_FONT}`;
+      ['마스크 착용', '발열 체크', 'QR 체크인', '좌석 띄어 앉기'].forEach((l, i) =>
+        g.fillText('· ' + l, w / 2, 110 + i * 52),
+      );
+    });
+    plane(0.9, 1.1, t, 2.9, 1.4, false);
+  }
+  const hs = {
+    id: 'cinema',
+    ...CINEMA_DOOR,
+    label: `${C.name} · 영화관`,
+    verb: '들어가기',
+    act: () => onEnter('cinema'),
+  };
+  streetHotspots.push(hs);
+  cinemaBodyMesh.userData.hotspot = hs;
 }
 
 /** 현재 맵을 거리로 */
@@ -255,6 +334,7 @@ export function applyStreetLights(year) {
   const glow = Y.scene.glow;
   lampMat.emissiveIntensity = glow * 1.8;
   backWindowMats.forEach((m) => (m.emissiveIntensity = glow * 0.9));
+  aptWindowMat.emissiveIntensity = glow * 1.4;
   ledMat.color.setScalar(0.55 + glow * 0.6);
 }
 
@@ -266,10 +346,15 @@ export function signGlyphs() {
     ...Object.values(y.storefronts || {}).map((f) => f.name + (f.aframe || '')),
     ...y.uppers,
     ...y.posters.flatMap((p) => [p.title, p.sub, p.tag]),
+    y.cinema.name,
+    ...y.cinema.halls,
+    ...y.movies.flatMap((m) => [m.title, m.when, m.note]),
+    ...(y.moreMovies || []),
+    ...y.tv.flatMap((t) => [t.ch, t.slot, t.title]),
   ]);
   return [
     ...Object.values(SHOPS).map((s) => s.name + s.full),
     ...all,
-    '호떡 1,000원 사회적 거리두기 2m 메뉴 계산대 노래 ♪ 층 OPEN 0123456789',
+    '호떡 1,000원 사회적 거리두기 2m 메뉴 계산대 노래 ♪ 층 OPEN 0123456789 CINEMA NOW SHOWING 절찬 상영중 입장 전 확인 마스크 착용 발열 체크 QR 체크인 좌석 띄어 앉기 새빛마을 101동 드라마 사극 액션 스릴러 좀비 모험 SF',
   ].join('');
 }

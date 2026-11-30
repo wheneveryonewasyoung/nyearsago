@@ -11,6 +11,10 @@ export const SHOPS = {
   karaoke: { name: '별빛 노래방', full: '노래방' },
   cos: { name: '꽃피부', full: '화장품 가게' },
   school: { name: '새빛중학교', full: '학교' },
+  // 골목 끝 (모든 연도)
+  apartment: { name: '새빛마을 101동', full: '아파트 · 우리 집' },
+  cinema: { name: 'CGW', full: '영화관' },
+  cinemaHall: { name: '상영관', full: '상영관' },
   // 2013
   pcbang: { name: '레벨업 PC방', full: 'PC방' },
   phoneshop: { name: 'LTE 폰마트', full: '휴대폰 할인매장' },

@@ -23,7 +23,7 @@ export const streetClickables = [];
 const block = (x, z, w, d) =>
   streetColliders.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
 
-export const STREET_BOUNDS = { x0: -33.4, x1: 35.8, z0: -16, z1: 16 };
+export const STREET_BOUNDS = { x0: -33.4, x1: 35.8, z0: -16.9, z1: 16.9 };
 export const STREET_WANDER = { x0: -31, x1: 33, z0: -5.4, z1: 5.4 };
 
 const planeXZ = (w, d, m, x, y, z) => {
@@ -162,23 +162,19 @@ streetClickables.push(schoolBody);
 export const schoolBodyMesh = schoolBody;
 export const SCHOOL_DOOR = { x: -32.4, z: 0 };
 
-/* ---------- LED 아케이드 (기둥 + 트러스 + LED 천장) ---------- */
+/* ---------- LED 아케이드 (건물 경계 벽기둥 + 트러스 + LED 천장) ---------- */
+// 가게 앞을 막던 독립 기둥은 없애고, 가게와 가게 사이 벽에 붙은 기둥으로만 받친다.
 const steel = mat(0x8a8f94, { roughness: 0.45, metalness: 0.7 });
 export const CANOPY_POSTS = [];
-for (let x = -30; x <= 30; x += 12) {
-  [-6.3, 6.3].forEach((z) => {
-    add(mesh(new THREE.CylinderGeometry(0.22, 0.28, 18, 12), steel, x, 9, z));
-    add(mesh(new THREE.BoxGeometry(0.9, 0.12, 0.9), steel, x, 0.06, z));
-    CANOPY_POSTS.push([x, z]);
-    block(x, z, 0.6, 0.6);
-  });
-  add(mesh(new THREE.BoxGeometry(0.3, 0.6, 12.8), steel, x, 18, 0)); // 가로 보
-  // 사선 버팀대
+const PILLAR_X = [-24, -14.5, 14.5, 24];
+const PILLAR_Z = FRONT_Z - 0.16;
+PILLAR_X.forEach((x) => {
   [-1, 1].forEach((s) => {
-    const br = add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.2, 6), steel, x, 16.4, s * 4.9));
-    br.rotation.x = s * 0.85;
+    add(mesh(new THREE.BoxGeometry(0.34, 18, 0.32), steel, x, 9, s * PILLAR_Z));
+    CANOPY_POSTS.push([x, s * PILLAR_Z]);
   });
-}
+  add(mesh(new THREE.BoxGeometry(0.3, 0.6, FRONT_Z * 2), steel, x, 18, 0)); // 가로 보
+});
 [-6.3, 6.3].forEach((z) => add(mesh(new THREE.BoxGeometry(62, 0.5, 0.35), steel, 0, 18, z)));
 [-2.2, 2.2].forEach((z) => add(mesh(new THREE.BoxGeometry(62, 0.2, 0.2), steel, 0, 18.3, z)));
 export const ledMat = new THREE.MeshBasicMaterial({
@@ -199,11 +195,13 @@ export const lampMat = new THREE.MeshStandardMaterial({
   emissiveIntensity: 0,
 });
 const poleMat = mat(0x2f3234, { roughness: 0.5, metalness: 0.6 });
-[-24, -12, 12, 24].forEach((x) =>
-  [-5.6, 5.6].forEach((z) => {
-    add(mesh(new THREE.CylinderGeometry(0.06, 0.09, 4, 8), poleMat, x, 2, z));
-    add(mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.5, 12), poleMat, x, 4.1, z));
-    add(mesh(new THREE.SphereGeometry(0.18, 12, 8), lampMat, x, 3.85, z, false));
+// 벽부등: 기둥에 팔을 달아 거리 쪽으로
+PILLAR_X.forEach((x) =>
+  [-1, 1].forEach((s) => {
+    const z = s * (PILLAR_Z - 0.16);
+    add(mesh(new THREE.BoxGeometry(0.08, 0.08, 0.7), poleMat, x, 4.3, z - s * 0.35));
+    add(mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.35, 12), poleMat, x, 4.15, z - s * 0.7));
+    add(mesh(new THREE.SphereGeometry(0.16, 12, 8), lampMat, x, 3.95, z - s * 0.7, false));
   }),
 );
 
@@ -272,47 +270,17 @@ for (let z = -60; z <= 60; z += 9) ginkgo(50.4, z, 1.1);
   block(x, z, 0.5, 0.5);
 });
 
-/* ---------- 전봇대 + 전선 (골목·차도변) ---------- */
-const wireMat = mat(0x1c1c1c, { roughness: 0.6 });
-const poles = [
-  [-4.3, 18],
-  [4.3, 26],
-  [-4.3, -18],
-  [4.3, -26],
+/* ---------- 전봇대 (차도변만) ---------- */
+[
   [37, -24],
   [37, 24],
-];
-poles.forEach(([x, z]) => {
+].forEach(([x, z]) => {
   add(mesh(new THREE.CylinderGeometry(0.14, 0.18, 10, 8), mat(0x9a968d), x, 5, z));
   add(mesh(new THREE.BoxGeometry(1.6, 0.12, 0.12), mat(0x9a968d), x, 9.2, z));
   add(
     mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.7, 10), mat(0x777b7e, { metalness: 0.4 }), x + 0.4, 8.4, z),
   ); // 변압기
 });
-function wire(a, b, sag = 0.6) {
-  const pts = [];
-  for (let i = 0; i <= 8; i++) {
-    const t = i / 8;
-    pts.push(
-      new THREE.Vector3(
-        a[0] + (b[0] - a[0]) * t,
-        a[1] + (b[1] - a[1]) * t - Math.sin(Math.PI * t) * sag,
-        a[2] + (b[2] - a[2]) * t,
-      ),
-    );
-  }
-  add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.02, 4), wireMat, 0, 0, 0, false));
-}
-[
-  [poles[0], poles[1]],
-  [poles[2], poles[3]],
-].forEach(([p, q]) => [-0.6, 0, 0.6].forEach((o) => wire([p[0] + o, 9.1, p[1]], [q[0] + o, 9.1, q[1]], 0.5)));
-// 건물 벽으로 들어가는 인입선
-[
-  [-4.3, 18, -8, 12, 19.6],
-  [4.3, 26, 9, 11, 19.6],
-  [-4.3, -18, -9, 10, -19.6],
-].forEach(([x, z, bx, by, bz]) => wire([x, 9, z], [bx, by, bz], 0.4));
 
 /* ---------- 배경 스카이라인 (뒤쪽 블록 + 먼 아파트) ---------- */
 function rnd(seed) {
@@ -355,8 +323,7 @@ function backBlock(x, z, w, d, h) {
   for (let x = -46; x < 46; ) {
     const w = 8 + r() * 6;
     const cx = x + w / 2;
-    if (Math.abs(cx) > 9 && Math.abs(x + w) > 5 && Math.abs(x) > 5)
-      backBlock(cx, s * (FRONT_Z + 12 + 4 + r() * 3), w - 0.4, 8, 16 + r() * 22);
+    if (x > 10.5 || x + w < -10.5) backBlock(cx, s * (FRONT_Z + 12 + 4 + r() * 3), w - 0.4, 8, 16 + r() * 22);
     x += w;
   }
 });
@@ -369,6 +336,167 @@ for (let i = 0; i < 26; i++) {
   const rad = 120 + r() * 60;
   backBlock(Math.cos(a) * rad, Math.sin(a) * rad, 22, 12, 45 + r() * 40);
 }
+
+/* ---------- 골목 끝: 영화관(북쪽) · 아파트(남쪽) ---------- */
+// 건물 껍데기는 연도와 무관. 간판·포스터·안내문은 yearWorld가 연도별로 붙인다.
+export const ALLEY_END_Z = 17.6;
+const CW = 17; // 영화관 정면 폭
+const CD = 14;
+const CH = 17;
+export const cinema = add(new THREE.Group());
+cinema.position.set(0, 0, ALLEY_END_Z + CD / 2);
+const cinemaBody = mesh(
+  uvMeters(new THREE.BoxGeometry(CW, CH, CD), CW, CH, CD),
+  facadeMaterial('metal', '#34373c'),
+  0,
+  CH / 2,
+  0,
+);
+cinemaBody.userData.keep = true;
+cinema.add(cinemaBody);
+const cGlass = mat(0x1d2a33, { roughness: 0.08, metalness: 0.7 });
+// 1층 유리 로비 (안쪽 조명이 비치는 느낌) + 입구 캐노피
+const lobbyGlass = new THREE.MeshStandardMaterial({
+  color: 0x3a3030,
+  emissive: 0xffb27a,
+  emissiveIntensity: 0.35,
+  roughness: 0.1,
+  metalness: 0.4,
+});
+cinema.add(mesh(new THREE.BoxGeometry(CW - 1, 4.2, 0.12), lobbyGlass, 0, 2.3, -CD / 2 + 0.06, false));
+cinema.add(
+  mesh(new THREE.BoxGeometry(7, 0.35, 2.4), mat(0x22252a, { metalness: 0.5 }), 0, 4.6, -CD / 2 - 1.2),
+);
+// 2~4층 상영관 매스 (창 없는 벽 + 가로 줄눈)
+for (let i = 0; i < 3; i++)
+  cinema.add(
+    mesh(new THREE.BoxGeometry(CW + 0.1, 0.12, 0.1), mat(0x24262a), 0, 6.5 + i * 3.4, -CD / 2 - 0.03, false),
+  );
+cinema.add(mesh(new THREE.BoxGeometry(CW + 0.6, 0.5, CD + 0.6), mat(0x1e2024), 0, CH + 0.25, 0));
+block(0, ALLEY_END_Z + CD / 2, CW, CD);
+export const cinemaBodyMesh = cinemaBody;
+export const CINEMA_DOOR = { x: 0, z: ALLEY_END_Z - 1.2 };
+/** 영화관 정면에 연도별 간판/포스터를 붙일 기준 (정면 z, 그룹 로컬 −CD/2) */
+export const CINEMA_FRONT = { group: cinema, z: -CD / 2, w: CW, h: CH };
+
+const AW = 18;
+const AD = 12;
+const FLOORS = 15;
+const AH = 1.2 + FLOORS * 2.8;
+export const apartment = add(new THREE.Group());
+apartment.position.set(0, 0, -ALLEY_END_Z - AD / 2);
+apartment.rotation.y = Math.PI; // 정면이 거리(+z → 북쪽) 쪽을 보게
+// 판상형 아파트 정면: 층마다 발코니 창 + 난간
+const aptTex = texCanvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#ece7dc';
+  g.fillRect(0, 0, w, h);
+  for (let f = 0; f < 4; f++)
+    for (let c = 0; c < 4; c++) {
+      const x = c * 128;
+      const y = f * 128;
+      g.fillStyle = '#5f6e78';
+      g.fillRect(x + 10, y + 22, 108, 70); // 발코니 창
+      g.fillStyle = 'rgba(255,255,255,.25)';
+      g.fillRect(x + 12, y + 24, 50, 66);
+      g.fillStyle = '#d9d3c6';
+      g.fillRect(x + 6, y + 92, 116, 8); // 난간 상단
+      g.fillStyle = 'rgba(80,90,96,.55)';
+      for (let k = 0; k < 9; k++) g.fillRect(x + 12 + k * 12, y + 98, 3, 26);
+      g.fillStyle = '#cfc8ba';
+      g.fillRect(x, y + 122, 128, 6); // 층 슬래브
+    }
+});
+aptTex.wrapS = aptTex.wrapT = THREE.RepeatWrapping;
+aptTex.repeat.set(AW / 9, (AH - 1.2) / 11.2);
+// 밤에 켜지는 창 (불 켜진 집만 노란색, 나머지는 검정)
+const aptLit = texCanvas(512, 512, (g, w, h) => {
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, w, h);
+  let s = 77;
+  const rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let f = 0; f < 4; f++)
+    for (let c = 0; c < 4; c++)
+      if (rr() < 0.55) {
+        g.fillStyle = rr() < 0.7 ? '#ffd9a0' : '#cfe6ff';
+        g.fillRect(c * 128 + 10, f * 128 + 22, 108, 70);
+      }
+});
+aptLit.wrapS = aptLit.wrapT = THREE.RepeatWrapping;
+aptLit.repeat.copy(aptTex.repeat);
+export const aptWindowMat = new THREE.MeshStandardMaterial({
+  map: aptTex,
+  roughness: 0.8,
+  emissiveMap: aptLit,
+  emissive: 0xffffff,
+  emissiveIntensity: 0,
+});
+aptWindowMat.userData.shared = true;
+const aptBody = mesh(
+  new THREE.BoxGeometry(AW, AH, AD),
+  [mat(0xe2dccf), mat(0xe2dccf), mat(0xd2ccbf), mat(0xd2ccbf), mat(0xe2dccf), aptWindowMat],
+  0,
+  AH / 2,
+  0,
+);
+aptBody.userData.keep = true;
+// BoxGeometry 면 순서: +x, −x, +y, −y, +z, −z → 그룹이 π 회전했으니 거리 쪽은 로컬 −z
+apartment.add(aptBody);
+apartment.add(mesh(new THREE.BoxGeometry(AW + 0.4, 0.6, AD + 0.4), mat(0xb9b2a4), 0, AH + 0.3, 0));
+apartment.add(mesh(new THREE.BoxGeometry(5, 2.6, 2.2), mat(0xd8d1c2), 0, AH + 1.6, 0)); // 옥탑(엘리베이터 기계실)
+// 1층 공동현관
+apartment.add(mesh(new THREE.BoxGeometry(4.2, 3, 0.12), cGlass, 0, 1.5, -AD / 2 - 0.06, false));
+apartment.add(mesh(new THREE.BoxGeometry(5.4, 0.3, 2), mat(0x8d8579), 0, 3.3, -AD / 2 - 1));
+[-2.4, 2.4].forEach((x) =>
+  apartment.add(mesh(new THREE.BoxGeometry(0.3, 3.2, 0.3), mat(0xbdb6a8), x, 1.6, -AD / 2 - 1.8)),
+);
+block(0, -ALLEY_END_Z - AD / 2, AW, AD);
+// 단지 표지석 + 화단
+boxM(3.2, 1.1, 0.7, facadeMaterial('stone', '#a9a6a0'), -6.5, 0.55, -ALLEY_END_Z + 1.2);
+block(-6.5, -ALLEY_END_Z + 1.2, 3.2, 0.7);
+boxM(4, 0.5, 1.2, planterMat, 6.5, 0.25, -ALLEY_END_Z + 1.2);
+for (let i = 0; i < 4; i++)
+  add(mesh(new THREE.IcosahedronGeometry(0.4, 0), shrubMat, 5 + i, 0.75, -ALLEY_END_Z + 1.2));
+block(6.5, -ALLEY_END_Z + 1.2, 4, 1.2);
+const stoneSign = mesh(
+  new THREE.PlaneGeometry(3, 0.7),
+  new THREE.MeshStandardMaterial({
+    map: texCanvas(512, 120, (g, w, h) => {
+      g.fillStyle = '#a9a6a0';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#2f3a33';
+      g.font = `72px ${'"Do Hyeon", sans-serif'}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('새빛마을 101동', w / 2, h / 2 + 4);
+    }),
+    roughness: 0.8,
+  }),
+  -6.5,
+  0.6,
+  -ALLEY_END_Z + 1.56,
+  false,
+);
+add(stoneSign);
+// 동 번호 (옥상 아래 큰 글씨)
+const dongNo = new THREE.Mesh(
+  new THREE.PlaneGeometry(6, 2.4),
+  new THREE.MeshStandardMaterial({
+    transparent: true,
+    roughness: 0.8,
+    map: texCanvas(512, 200, (g, w, h) => {
+      g.fillStyle = '#4a5a6a';
+      g.font = '170px "Do Hyeon", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('101', w / 2, h / 2 + 10);
+    }),
+  }),
+);
+dongNo.position.set(0, AH - 2, -AD / 2 - 0.05);
+dongNo.rotation.y = Math.PI;
+apartment.add(dongNo);
+export const aptBodyMesh = aptBody;
+export const APT_DOOR = { x: 0, z: -ALLEY_END_Z + 1.2 };
 
 /* ---------- 버스 정류장 (노선도) ---------- */
 export const bus = add(new THREE.Group());
@@ -417,6 +545,8 @@ bus.add(route);
 /** (예전 광고탑 자리 — 거리 포스터를 없애서 비어 있음) */
 export const POSTER_COLUMNS = [];
 
+streetClickables.push(cinemaBody, aptBody);
+export const FIXED_CLICKABLES = streetClickables.length;
 export const STATIC_COLLIDERS = streetColliders.length;
 
 // 고정물 합치기 (draw call 감소)

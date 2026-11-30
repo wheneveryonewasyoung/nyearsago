@@ -3,6 +3,7 @@
 import { YEARS, YEAR_LIST } from '../src/data/years/index.js';
 import { ITEMS, getItem } from '../src/data/items.js';
 import { SHOPS, COMMON_SHOPS } from '../src/data/shops.js';
+import { GENRE } from '../src/data/cinema.js';
 
 const PROPS = ['hotteok', 'distancing', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
 const REQUIRED = [
@@ -15,6 +16,9 @@ const REQUIRED = [
   'shops',
   'storefronts',
   'fillers',
+  'cinema',
+  'movies',
+  'tv',
   'posters',
   'chatter',
   'greet',
@@ -42,8 +46,31 @@ for (const y of YEAR_LIST) {
     if (!Y.storefronts?.[k]?.name) err(y, `storefronts.${k}: 간판 이름(name) 필요`);
   if ((Y.fillers || []).length !== 4 || Y.fillers.some((f) => !f.name || !f.bg || !f.fg))
     err(y, 'fillers는 { name, bg, fg } 4개');
-  for (const [k, v] of Object.entries(Y.storefronts || {}))
-    if (v.style && !['panel', 'flat', 'channel'].includes(v.style)) err(y, `storefronts.${k}.style 오류`);
+  const FONTS = ['default', 'sans', 'light'];
+  const MARKS = ['leaf', 'heart', 'cup', 'flame', 'star', 'drop', 'circle', 'bar', 'bolt', 'film'];
+  for (const [k, v] of [
+    ...Object.entries(Y.storefronts || {}),
+    ...(Y.fillers || []).map((f, i) => [`fillers[${i}]`, f]),
+  ]) {
+    if (v.style && !['panel', 'flat', 'channel'].includes(v.style)) err(y, `${k}.style 오류`);
+    if (v.font && !FONTS.includes(v.font)) err(y, `${k}.font는 ${FONTS.join('/')} 중 하나`);
+    if (v.mark && !MARKS.includes(v.mark)) err(y, `${k}.mark는 ${MARKS.join('/')} 중 하나`);
+  }
+  // 영화관 · 영화 · TV
+  const C = Y.cinema || {};
+  for (const k of ['name', 'bg', 'fg', 'ticket']) if (!C[k]) err(y, `cinema.${k} 필요`);
+  if (typeof C.counter !== 'boolean') err(y, 'cinema.counter(유인 매표소 여부)는 true/false');
+  if (!(C.kiosks >= 0)) err(y, 'cinema.kiosks(무인발권기 수) 필요');
+  if ((Y.movies || []).length !== 4) err(y, 'movies는 상영관 수만큼 정확히 4편');
+  if ((C.halls || []).length !== (Y.movies || []).length) err(y, 'cinema.halls 개수 = movies 개수');
+  for (const m of Y.movies || []) {
+    if (!m.title || !m.when || !m.note) err(y, `movies: { title, genre, when, note } 필요 (${m.title})`);
+    if (!GENRE[m.genre]) err(y, `movies.${m.title}: genre는 ${Object.keys(GENRE).join('/')} 중 하나`);
+  }
+  if ((Y.tv || []).length < 4) err(y, 'tv는 4개 이상');
+  for (const t of Y.tv || [])
+    if (!t.ch || !t.title || !['variety', 'drama', 'audition', 'news'].includes(t.kind))
+      err(y, `tv: { ch, slot, title, kind(variety/drama/audition/news) } 확인 (${t.title})`);
   for (const k of ['drinks', 'snacks']) if (!Array.isArray(Y.conv?.[k])) err(y, `conv.${k} 배열 필요`);
   for (const lk of Y.npcLooks || [])
     for (const slot of Object.keys(ITEMS))

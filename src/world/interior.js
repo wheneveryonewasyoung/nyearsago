@@ -40,27 +40,55 @@ let stash = []; // 숨겨둔 거리 NPC
 let returnTo = null;
 
 let hinted = false;
-
-/** 거리의 문(hotspot) 앞에서 호출. instant=true면 페이드 없이 */
-export function enterShop(key, door, instant = false) {
-  const def = INTERIORS[key];
-  if (!def) return toast('아직 준비 중인 가게예요');
-  const go = () => build(key, def, door);
-  if (instant) go();
-  else withLoading(go);
+let frameFns = []; // 실내 매 프레임 콜백 (영화 스크린 애니메이션 등)
+let rafOn = false;
+function tick(t) {
+  if (!room || !frameFns.length) return void (rafOn = false);
+  frameFns.forEach((f) => f(t));
+  requestAnimationFrame(tick);
 }
 
-function build(key, def, door) {
+/**
+ * 거리의 문(hotspot) 앞에서 호출. instant=true면 페이드 없이.
+ * 이미 실내에 있으면(영화관 로비 → 상영관) 거리로 돌아갈 위치는 그대로 두고 방만 바꾼다.
+ * params: 방마다 쓰는 값 (예: 상영관 번호, spawn {x,z})
+ */
+export function enterShop(key, door, instant = false, params = {}) {
+  const def = INTERIORS[key];
+  if (!def) return toast('아직 준비 중인 가게예요');
+  const go = () => build(key, def, door, params);
+  if (instant) go();
+  else withLoading(go, def.loading ? def.loading(YEARS[S.year], params) : undefined);
+}
+
+/** 지금 실내 방을 치움 (거리는 그대로 숨긴 채) */
+function teardownRoom() {
+  closeModal();
+  closeInventory();
+  clearNPCs();
+  frameFns = [];
+  for (const h of MAP.hotspots) if (h.el) h.el.remove();
+  if (room) {
+    scene.remove(room);
+    disposeTree(room);
+    room = null;
+  }
+}
+
+function build(key, def, door, params = {}) {
   const Y = YEARS[S.year];
   const shop = curShop(key);
   const { w, d } = def.size;
   closeModal();
   closeInventory();
 
-  returnTo = { x: door.x, z: door.z };
-  stash = npcs.splice(0);
-  stash.forEach((n) => setActorVisible(n, false));
-  streetRoot.visible = false;
+  if (room) teardownRoom();
+  else {
+    returnTo = { x: door.x, z: door.z };
+    stash = npcs.splice(0);
+    stash.forEach((n) => setActorVisible(n, false));
+    streetRoot.visible = false;
+  }
 
   room = new THREE.Group();
   scene.add(room);
@@ -68,7 +96,8 @@ function build(key, def, door) {
   const clickables = [];
   const hotspots = [];
   const kit = makeKit(room, colliders, { w, d });
-  const floor = kit.room(def.theme || {});
+  const theme = typeof def.theme === 'function' ? def.theme(Y) : def.theme || {};
+  const floor = kit.room(theme);
 
   // 이 가게에 어울리는 포스터만 (없으면 안 붙임)
   const posters = shopPosters(key, Y);
@@ -78,6 +107,7 @@ function build(key, def, door) {
   const ctx = {
     key,
     shop,
+    params,
     Y,
     year: S.year,
     w,
@@ -108,8 +138,8 @@ function build(key, def, door) {
         });
     },
     /** 제자리에 있는 손님 (PC 앞 등) */
-    sitter(x, z, heading = Math.PI) {
-      return addNPC(rnd(Y.npcLooks), { x, z, heading, idle: true, name: rnd(Y.names) });
+    sitter(x, z, heading = Math.PI, { name, look } = {}) {
+      return addNPC(look || rnd(Y.npcLooks), { x, z, heading, idle: true, name: name || rnd(Y.names) });
     },
     /** 마네킹 (그 해 유행 옷) */
     mannequin(look, x, z) {
@@ -128,6 +158,22 @@ function build(key, def, door) {
       for (let i = 0; i < n; i++)
         ctx.poster(n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1), y, kit.backZ + 0.03);
     },
+    /** 다른 실내로 이동 (영화관 로비 ↔ 상영관) */
+    enter(k, p = {}) {
+      enterShop(k, null, false, p);
+    },
+    /** 매 프레임 호출 (t: ms). 방을 나가면 자동으로 멈춤 */
+    onFrame(fn) {
+      frameFns.push(fn);
+      if (!rafOn) {
+        rafOn = true;
+        requestAnimationFrame(tick);
+      }
+    },
+    /** 포스터 데이터로 직접 붙이기 (영화 포스터 등) */
+    posterOf(p, x, y, z, rotY = 0, pw = 1.1, ph = 1.6) {
+      return addPoster(room, p, x, y, z, rotY, pw, ph);
+    },
     /** 옆벽 포스터 (side: −1 왼쪽, 1 오른쪽) */
     sidePosters(side, zs, y = 2.3) {
       zs.forEach((z) => ctx.poster(side * (w / 2 - 0.03), y, z, -side * (Math.PI / 2)));
@@ -136,15 +182,16 @@ function build(key, def, door) {
 
   def.build(ctx);
 
-  // 출구
+  // 출구 (상영관처럼 다른 방으로 나가는 경우 def.exit가 바꿈)
+  const ex = def.exit ? def.exit(ctx) : {};
   hotspots.push({
     id: 'exit',
-    x: 0,
+    x: ex.x ?? 0,
     z: d / 2 - 0.6,
     r: EXIT_R,
-    label: '거리로',
-    verb: '나가기',
-    act: () => leaveShop(),
+    label: ex.label || '거리로',
+    verb: ex.verb || '나가기',
+    act: ex.act || (() => leaveShop()),
   });
 
   // 바닥 표시 링 + 이름표
@@ -179,12 +226,16 @@ function build(key, def, door) {
     surfaces: [floor],
     clickables,
     hotspots,
-    camera: { theta: 0, phi: def.camera?.phi ?? 0.98, dist: def.camera?.dist ?? Math.max(10, w * 0.9) },
+    camera: {
+      theta: def.camera?.theta ?? 0,
+      phi: def.camera?.phi ?? 0.98,
+      dist: def.camera?.dist ?? Math.max(10, w * 0.9),
+    },
     chatter: def.chatter ? def.chatter(Y) : null,
   });
 
-  setLights({ sky: def.theme?.bg ?? 0x2b2722, ...INDOOR });
-  player.pos.set(0, 0, d / 2 - 1.8);
+  setLights({ sky: theme.bg ?? 0x2b2722, ...INDOOR, ...(def.lights || {}) });
+  player.pos.set(params.spawn?.x ?? 0, 0, params.spawn?.z ?? d / 2 - 1.8);
   player.target = null;
   player.heading = Math.PI;
   player.group.rotation.y = Math.PI;
@@ -200,15 +251,7 @@ function build(key, def, door) {
 export function leaveShop(instant = false) {
   if (!S.place) return;
   const go = () => {
-    closeModal();
-    closeInventory();
-    clearNPCs();
-    for (const h of MAP.hotspots) if (h.el) h.el.remove();
-    if (room) {
-      scene.remove(room);
-      disposeTree(room);
-      room = null;
-    }
+    teardownRoom();
     npcs.push(...stash);
     stash.forEach((n) => setActorVisible(n, true));
     stash = [];
