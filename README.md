@@ -41,7 +41,7 @@ npm run dev      # http://localhost:5173
 
 ```
 src/
-├─ years/             ★ 연도별 작업 폴더 — 연도 브랜치(year/2013 …)는 여기만 고침
+├─ years/             ★ 연도별 작업 폴더 — 연도 브랜치(2013 …)는 여기만 고침
 │  ├─ 2013/           data.js(연도 데이터) · shops.js(전용 가게 실내) · props.js(거리 소품) · README.md
 │  ├─ 2020/
 │  ├─ 2026/

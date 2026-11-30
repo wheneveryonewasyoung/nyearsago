@@ -1,6 +1,6 @@
 # 2013년 거리
 
-> 작업 브랜치: `year/2013` — 이 폴더(`src/years/2013/`)와 `public/years/2013/` 만 고칩니다. 규칙은 [`../README.md`](../README.md)
+> 작업 브랜치: `2013` — 이 폴더(`src/years/2013/`)와 `public/years/2013/` 만 고칩니다. 규칙은 [`../README.md`](../README.md)
 
 키워드: 스마트폰 보급 · LTE · 로드숍 화장품 전성기
 

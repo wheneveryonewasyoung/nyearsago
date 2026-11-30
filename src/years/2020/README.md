@@ -1,6 +1,6 @@
 # 2020년 거리
 
-> 작업 브랜치: `year/2020` — 이 폴더(`src/years/2020/`)와 `public/years/2020/` 만 고칩니다. 규칙은 [`../README.md`](../README.md)
+> 작업 브랜치: `2020` — 이 폴더(`src/years/2020/`)와 `public/years/2020/` 만 고칩니다. 규칙은 [`../README.md`](../README.md)
 
 키워드: 코로나19 · 마스크 · 거리두기 · 배달 · 트로트
 

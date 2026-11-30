@@ -4,7 +4,7 @@
 
 ## 새 연도 추가 순서
 
-1. `main`에서 `year/2016` 브랜치 생성 → `cp -r src/years/2013 src/years/2016`
+1. `main`에서 `2016` 브랜치 생성 → `cp -r src/years/2013 src/years/2016`
 2. `src/years/2016/data.js` 의 `year: 2016` 으로 바꾸고 내용 수정 (폴더만 있으면 자동 등록)
    - 전용 가게 4곳은 `shops` + `storefronts[key] { name, full }` + `shops.js` 실내 ([INTERIORS.md](INTERIORS.md))
    - 거리 소품은 `props.js`, 그 해 옷은 `items` 필드
