@@ -231,7 +231,7 @@ function build(key, def, door, params = {}) {
       phi: def.camera?.phi ?? 0.98,
       dist: def.camera?.dist ?? Math.max(10, w * 0.9),
     },
-    chatter: def.chatter ? def.chatter(Y) : null,
+    chatter: def.chatter ? def.chatter(Y, params) : null,
   });
 
   setLights({ sky: theme.bg ?? 0x2b2722, ...INDOOR, ...(def.lights || {}) });

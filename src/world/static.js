@@ -260,15 +260,6 @@ const ginkgo = (x, z, s = 1) => {
 };
 for (let z = -60; z <= 60; z += 9) if (Math.abs(z) > 4) ginkgo(36.9, z, 1.1);
 for (let z = -60; z <= 60; z += 9) ginkgo(50.4, z, 1.1);
-[
-  [-3.6, 12],
-  [3.6, 15],
-  [-3.6, -13],
-  [3.6, -11],
-].forEach(([x, z]) => {
-  ginkgo(x, z);
-  block(x, z, 0.5, 0.5);
-});
 
 /* ---------- 전봇대 (차도변만) ---------- */
 [
@@ -355,18 +346,139 @@ const cinemaBody = mesh(
 cinemaBody.userData.keep = true;
 cinema.add(cinemaBody);
 const cGlass = mat(0x1d2a33, { roughness: 0.08, metalness: 0.7 });
-// 1층 유리 로비 (안쪽 조명이 비치는 느낌) + 입구 캐노피
-const lobbyGlass = new THREE.MeshStandardMaterial({
-  color: 0x3a3030,
-  emissive: 0xffb27a,
-  emissiveIntensity: 0.35,
-  roughness: 0.1,
-  metalness: 0.4,
+// 1층 로비 유리벽: 안쪽 로비(조명·매표·매점·포스터)가 비쳐 보이는 그림
+const FZ = -CD / 2; // 정면 (그룹 로컬 z)
+const lobbyTex = texCanvas(1024, 272, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#3a2a22');
+  gr.addColorStop(0.55, '#5a3a2c');
+  gr.addColorStop(1, '#2a1a16');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#20140f'; // 천장
+  g.fillRect(0, 0, w, 34);
+  for (let x = 40; x < w; x += 80) {
+    const lg = g.createRadialGradient(x, 34, 2, x, 34, 60);
+    lg.addColorStop(0, 'rgba(255,230,180,.95)');
+    lg.addColorStop(1, 'rgba(255,230,180,0)');
+    g.fillStyle = lg;
+    g.fillRect(x - 60, 20, 120, 90);
+  }
+  // 안쪽 벽 포스터 액자
+  ['#c84b3c', '#2f5f8f', '#d9a441', '#3c7a5a', '#7a4a8f'].forEach((c, i) => {
+    g.fillStyle = '#111';
+    g.fillRect(250 + i * 110, 70, 66, 96);
+    g.fillStyle = c;
+    g.fillRect(254 + i * 110, 74, 58, 88);
+  });
+  // 왼쪽 매표 · 오른쪽 매점 카운터
+  g.fillStyle = '#1a1212';
+  g.fillRect(40, 170, 190, 50);
+  g.fillRect(800, 170, 190, 50);
+  g.font = 'bold 30px sans-serif';
+  g.textAlign = 'center';
+  g.fillStyle = '#ff4a4a';
+  g.fillText('TICKET', 135, 150);
+  g.fillStyle = '#ffd23f';
+  g.fillText('SNACK', 895, 150);
+  // 붉은 카펫 바닥
+  g.fillStyle = '#6a1a22';
+  g.fillRect(0, 222, w, h - 222);
+  // 유리 반사
+  g.fillStyle = 'rgba(255,255,255,.07)';
+  for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.moveTo(i * 190, h);
+    g.lineTo(i * 190 + 60, h);
+    g.lineTo(i * 190 + 170, 0);
+    g.lineTo(i * 190 + 110, 0);
+    g.fill();
+  }
 });
-cinema.add(mesh(new THREE.BoxGeometry(CW - 1, 4.2, 0.12), lobbyGlass, 0, 2.3, -CD / 2 + 0.06, false));
-cinema.add(
-  mesh(new THREE.BoxGeometry(7, 0.35, 2.4), mat(0x22252a, { metalness: 0.5 }), 0, 4.6, -CD / 2 - 1.2),
+const lobby = mesh(
+  new THREE.PlaneGeometry(CW - 1, 4.2),
+  new THREE.MeshStandardMaterial({
+    color: 0x000000,
+    emissive: 0xffffff,
+    emissiveMap: lobbyTex,
+    emissiveIntensity: 0.85,
+    roughness: 0.15,
+    metalness: 0.3,
+  }),
+  0,
+  2.25,
+  FZ - 0.02,
+  false,
 );
+lobby.rotation.y = Math.PI;
+lobby.userData.keep = true;
+cinema.add(lobby);
+// 유리 프레임: 세로 멀리언 · 위아래 레일
+const frameM = mat(0x2a2c30, { metalness: 0.7, roughness: 0.35 });
+for (let x = -7.5; x <= 7.5; x += 2.5)
+  if (Math.abs(x) > 1.4) cinema.add(mesh(new THREE.BoxGeometry(0.12, 4.2, 0.14), frameM, x, 2.25, FZ - 0.08));
+[0.12, 4.38, 3.0].forEach((y) =>
+  cinema.add(mesh(new THREE.BoxGeometry(CW - 1, 0.12, 0.14), frameM, 0, y, FZ - 0.08)),
+);
+// 가운데 출입문 (양여닫이 유리문 + 손잡이)
+const doorGlass = new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: 0.05, metalness: 0.6 });
+[-0.62, 0.62].forEach((x) => {
+  cinema.add(mesh(new THREE.BoxGeometry(1.2, 2.7, 0.06), doorGlass, x, 1.35, FZ - 0.12));
+  cinema.add(mesh(new THREE.BoxGeometry(1.24, 2.74, 0.04), frameM, x, 1.35, FZ - 0.09, false));
+  cinema.add(
+    mesh(
+      new THREE.BoxGeometry(0.05, 0.9, 0.05),
+      mat(0xd8d8d8, { metalness: 0.9 }),
+      x - Math.sign(x) * 0.48,
+      1.2,
+      FZ - 0.2,
+    ),
+  );
+});
+const entTex = texCanvas(512, 72, (g, w, h) => {
+  g.fillStyle = '#111214';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffffff';
+  g.font = '40px "Do Hyeon", sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('입구  ENTRANCE', w / 2, h / 2 + 2);
+});
+const ent = mesh(
+  new THREE.PlaneGeometry(2.4, 0.34),
+  new THREE.MeshBasicMaterial({ map: entTex }),
+  0,
+  2.95,
+  FZ - 0.16,
+  false,
+);
+ent.rotation.y = Math.PI;
+cinema.add(ent);
+// 캐노피 + 아래 다운라이트 · 입구 앞 화강석 바닥
+cinema.add(mesh(new THREE.BoxGeometry(8, 0.35, 2.6), mat(0x22252a, { metalness: 0.5 }), 0, 4.6, FZ - 1.3));
+[-2.6, 0, 2.6].forEach((x) => {
+  const dl = mesh(
+    new THREE.CircleGeometry(0.16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfff1d0 }),
+    x,
+    4.41,
+    FZ - 1.3,
+    false,
+  );
+  dl.rotation.x = Math.PI / 2;
+  cinema.add(dl);
+});
+const apron = mesh(
+  new THREE.PlaneGeometry(10, 2.6),
+  mat(0x4a4b4e, { roughness: 0.5 }),
+  0,
+  0.014,
+  FZ - 1.3,
+  false,
+);
+apron.rotation.x = -Math.PI / 2;
+apron.receiveShadow = true;
+cinema.add(apron);
 // 2~4층 상영관 매스 (창 없는 벽 + 가로 줄눈)
 for (let i = 0; i < 3; i++)
   cinema.add(

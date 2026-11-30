@@ -15,6 +15,8 @@ export const SHOPS = {
   apartment: { name: '새빛마을 101동', full: '아파트 · 우리 집' },
   cinema: { name: 'CGW', full: '영화관' },
   cinemaHall: { name: '상영관', full: '상영관' },
+  // 모퉁이 가게 (이름·종류는 연도 데이터 fillers[i])
+  filler: { name: '가게', full: '' },
   // 2013
   pcbang: { name: '레벨업 PC방', full: 'PC방' },
   phoneshop: { name: 'LTE 폰마트', full: '휴대폰 할인매장' },

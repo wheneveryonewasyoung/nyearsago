@@ -107,10 +107,20 @@ let yearGroup = new THREE.Group();
 streetRoot.add(yearGroup);
 let schoolSign = null;
 
+const FILLER_KIND = {
+  tteok: '분식',
+  cafe: '카페',
+  tea: '버블티',
+  bakery: '베이커리',
+  beauty: '화장품',
+  daiso: '생활용품',
+};
+
 /** 슬롯 코드('C0','Y2','F1')를 { key?, info } 로 (info: 간판 이름·색·입간판 문구) */
 function slotShop(code, Y) {
   const i = +code[1];
-  if (code[0] === 'F') return { info: { full: '', ...Y.fillers[i] } };
+  if (code[0] === 'F')
+    return { info: { full: FILLER_KIND[Y.fillers[i].kind] || '', ...Y.fillers[i] }, filler: i };
   const key = (code[0] === 'C' ? COMMON_SHOPS : Y.shops)[i];
   return { key, info: shopInfo(key, Y) };
 }
@@ -137,11 +147,11 @@ export function buildYear(year, { onEnter }) {
   ].forEach(([side, codes, base]) =>
     codes.forEach((code, i) => {
       const [cx, w] = SLOTX[i];
-      const { key, info } = slotShop(code, Y);
+      const { key, info, filler } = slotShop(code, Y);
       const palette = Y.signs[(i * 2 + (side > 0 ? 0 : 1)) % Y.signs.length];
       const sign = {
         text: info.name,
-        sub: key && key !== 'school' ? info.full : '',
+        sub: info.full || '',
         bg: info.bg || palette[0],
         fg: info.fg || palette[1],
         style: info.style || Y.signStyle[(i + (side > 0 ? 0 : 2)) % Y.signStyle.length],
@@ -170,6 +180,22 @@ export function buildYear(year, { onEnter }) {
         z1: Math.max(zf, zf + side * DEPTH),
       });
 
+      if (filler != null) {
+        // 모퉁이 가게: 실내는 fillers[i].kind 에 따라 (src/interiors/fillers.js)
+        const hs = {
+          id: `filler${filler}`,
+          x: cx,
+          z: zf - side * 1.4,
+          label: `${info.name}${info.full ? ' · ' + info.full : ''}`,
+          verb: '들어가기',
+          act: () => onEnter('filler', { i: filler }, hs),
+        };
+        streetHotspots.push(hs);
+        for (const m of [b.body, b.glass]) {
+          m.userData.hotspot = hs;
+          streetClickables.push(m);
+        }
+      }
       if (key) {
         const hs = {
           id: key,
@@ -260,8 +286,8 @@ export function buildYear(year, { onEnter }) {
 /** 영화관 정면: 연도별 간판 · 라이트박스 포스터 · (2020) 방역 안내 */
 function buildCinemaFront(Y, onEnter) {
   const C = Y.cinema;
-  const z = ALLEY_END_Z - 0.12;
-  const plane = (w, h, map, x, y, glow = true) => {
+  const z0 = ALLEY_END_Z - 0.12;
+  const plane = (w, h, map, x, y, glow = true, z = z0) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, h),
       glow
@@ -273,6 +299,17 @@ function buildCinemaFront(Y, onEnter) {
     yearGroup.add(m);
     return m;
   };
+  const box = (w, h, d, color, x, y, z) => {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.4 }),
+    );
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    yearGroup.add(m);
+    return m;
+  };
+  // 건물 상단 대형 간판
   plane(
     11,
     2.4,
@@ -280,10 +317,26 @@ function buildCinemaFront(Y, onEnter) {
     0,
     12.2,
   );
-  // 입구 양옆 라이트박스: 상영작 4편
+  // 캐노피 앞면 간판 (골목에서 눈높이로 보이게)
+  const canopyFront = ALLEY_END_Z - 2.6 - 0.02;
+  plane(
+    7.6,
+    0.75,
+    signTex(`${C.name} CINEMA`, C.bg, C.fg, { style: C.style, font: 'sans', mark: 'film' }),
+    0,
+    5.15,
+    true,
+    canopyFront,
+  );
+  box(7.8, 0.85, 0.12, 0x1b1c1e, 0, 5.15, canopyFront + 0.08);
+  // 입구 양옆 라이트박스 (상영작 4편) — 받침대 위에 세운 액자
   const posters = cinemaPosters(Y);
-  [-6.9, -4.6, 4.6, 6.9].forEach((x, i) => {
-    plane(1.7, 2.4, posterTex(posters[i % posters.length]), x, 2.3);
+  [-6.6, -4.2, 4.2, 6.6].forEach((x, i) => {
+    const zp = ALLEY_END_Z - 0.45;
+    box(1.9, 2.7, 0.22, 0x16171a, x, 1.85, zp + 0.13);
+    box(1.9, 0.5, 0.4, 0x2a2c30, x, 0.25, zp + 0.1);
+    plane(1.7, 2.45, posterTex(posters[i % posters.length]), x, 1.85, true, zp);
+    streetColliders.push({ x0: x - 1, x1: x + 1, z0: zp - 0.1, z1: ALLEY_END_Z });
   });
   if (C.covid) {
     const t = texCanvas(256, 320, (g, w, h) => {
@@ -301,7 +354,7 @@ function buildCinemaFront(Y, onEnter) {
         g.fillText('· ' + l, w / 2, 110 + i * 52),
       );
     });
-    plane(0.9, 1.1, t, 2.9, 1.4, false);
+    plane(0.8, 1.0, t, 2.15, 1.45, false, ALLEY_END_Z - 0.3);
   }
   const hs = {
     id: 'cinema',
@@ -355,6 +408,6 @@ export function signGlyphs() {
   return [
     ...Object.values(SHOPS).map((s) => s.name + s.full),
     ...all,
-    '호떡 1,000원 사회적 거리두기 2m 메뉴 계산대 노래 ♪ 층 OPEN 0123456789 CINEMA NOW SHOWING 절찬 상영중 입장 전 확인 마스크 착용 발열 체크 QR 체크인 좌석 띄어 앉기 새빛마을 101동 드라마 사극 액션 스릴러 좀비 모험 SF',
+    '호떡 1,000원 사회적 거리두기 2m 메뉴 계산대 노래 ♪ 층 OPEN 0123456789 CINEMA NOW SHOWING 입구 ENTRANCE 분식 카페 버블티 베이커리 화장품 생활용품 절찬 상영중 입장 전 확인 마스크 착용 발열 체크 QR 체크인 좌석 띄어 앉기 새빛마을 101동 드라마 사극 액션 스릴러 좀비 모험 SF',
   ].join('');
 }

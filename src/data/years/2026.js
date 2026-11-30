@@ -76,7 +76,20 @@ export default {
     cardshop: { name: '카드던전', bg: '#ffd23f', fg: '#1d1d1f', style: 'channel' },
   },
   fillers: [
-    { name: '업떡', bg: '#d71920', fg: '#ffffff', style: 'channel', mark: 'flame' },
+    {
+      name: '업떡',
+      bg: '#d71920',
+      fg: '#ffffff',
+      style: 'channel',
+      mark: 'flame',
+      kind: 'tteok',
+      menu: [
+        ['업기떡볶이 (2~3인)', '16,000원'],
+        ['로제 떡볶이', '17,000원'],
+        ['주먹김밥', '2,500원'],
+        ['쿨피스', '2,000원'],
+      ],
+    },
     {
       name: '메가카피',
       bg: '#ffd400',
@@ -84,9 +97,42 @@ export default {
       style: 'panel',
       font: 'sans',
       aframe: '아메리카노 1,700',
+      kind: 'cafe',
+      menu: [
+        ['아메리카노 (대용량)', '1,700원'],
+        ['디카페인 아메리카노', '2,700원'],
+        ['카페라떼', '2,900원'],
+        ['말차 라떼', '3,500원'],
+      ],
     },
-    { name: '다이쏘', bg: '#e60012', fg: '#ffffff', style: 'channel', font: 'sans' },
-    { name: '컴포스커피', bg: '#ffd200', fg: '#1b1b1b', style: 'channel', font: 'sans' },
+    {
+      name: '다이쏘',
+      bg: '#e60012',
+      fg: '#ffffff',
+      style: 'channel',
+      font: 'sans',
+      kind: 'daiso',
+      menu: [
+        ['포토카드 홀더', '1,000원'],
+        ['기초 화장품', '3,000원'],
+        ['수납함', '2,000원'],
+        ['건전지 4입', '1,000원'],
+      ],
+    },
+    {
+      name: '컴포스커피',
+      bg: '#ffd200',
+      fg: '#1b1b1b',
+      style: 'channel',
+      font: 'sans',
+      kind: 'cafe',
+      menu: [
+        ['아메리카노', '1,800원'],
+        ['바닐라 라떼', '3,300원'],
+        ['말차 라떼', '3,500원'],
+        ['아이스티', '2,500원'],
+      ],
+    },
   ],
   /**
    * 골목 끝 영화관. 2026: 매표소 없이 키오스크로 예매·발권, 매점도 키오스크 주문 후 픽업.

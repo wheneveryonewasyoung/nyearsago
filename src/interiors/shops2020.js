@@ -213,9 +213,10 @@ export const malatang = {
     const fr = kit.fridge(-2.6, kit.backZ + 0.5, 4.4, { light: 0xffe3d6 });
     kit.counter(3.2, kit.backZ + 1.2, 2.4, { color: 0xc8102e, top: 0xffffff });
     ctx.staff(3.2, kit.backZ + 0.5);
-    kit.table(-3, 1.6);
-    kit.table(0.6, 1.6);
-    ctx.sitter(-3, 2.3, Math.PI);
+    // 입구(앞 가운데) 동선을 비워 두고 테이블은 양옆으로
+    kit.table(-3.4, 0.6);
+    kit.table(2.6, 1.0);
+    ctx.sitter(-3.4, 1.3, Math.PI);
     ctx.customers(1);
     ctx.sidePosters(-1, [0]);
     ctx.sidePosters(1, [0.5]);

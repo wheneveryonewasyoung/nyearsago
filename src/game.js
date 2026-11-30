@@ -6,7 +6,16 @@ import { YEARS } from './data/years/index.js';
 import { MAP } from './world/map.js';
 import { buildYear, useStreetMap } from './world/yearWorld.js';
 import { enterShop, leaveShop } from './world/interior.js';
-import { player, npcs, spawnStreetNPCs, stepActor, wanderNPC, say, nearestNPC } from './actors/actors.js';
+import {
+  blocked,
+  player,
+  npcs,
+  spawnStreetNPCs,
+  stepActor,
+  wanderNPC,
+  say,
+  nearestNPC,
+} from './actors/actors.js';
 import { fitInfo, whisperLine } from './systems/fit.js';
 import { BGM } from './systems/audio.js';
 import { toast, updateNowPlaying, renderMuteIcon, renderYearSegs, renderPlace } from './ui/hud.js';
@@ -31,9 +40,9 @@ const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const tmp = new THREE.Vector3();
 
-const onEnter = (key) => {
-  const h = MAP.hotspots.find((x) => x.id === key);
-  enterShop(key, h || { x: player.pos.x, z: player.pos.z });
+const onEnter = (key, params = {}, door = null) => {
+  const h = door || MAP.hotspots.find((x) => x.id === key);
+  enterShop(key, h || { x: player.pos.x, z: player.pos.z }, false, params);
 };
 
 /* ---------- 연도 전환 ---------- */
@@ -459,6 +468,7 @@ export function boot() {
       enter: (k, p) => enterShop(k, { x: player.pos.x, z: player.pos.z }, true, p),
       leave: () => leaveShop(true),
       cam,
+      blocked,
       startGame,
     };
 }

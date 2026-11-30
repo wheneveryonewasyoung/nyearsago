@@ -46,6 +46,12 @@ for (const y of YEAR_LIST) {
     if (!Y.storefronts?.[k]?.name) err(y, `storefronts.${k}: 간판 이름(name) 필요`);
   if ((Y.fillers || []).length !== 4 || Y.fillers.some((f) => !f.name || !f.bg || !f.fg))
     err(y, 'fillers는 { name, bg, fg } 4개');
+  const KINDS = ['tteok', 'cafe', 'tea', 'bakery', 'beauty', 'daiso'];
+  for (const f of Y.fillers || []) {
+    if (!KINDS.includes(f.kind)) err(y, `fillers.${f.name}.kind는 ${KINDS.join('/')} 중 하나`);
+    if (!Array.isArray(f.menu) || f.menu.length < 2 || f.menu.some((m) => m.length !== 2))
+      err(y, `fillers.${f.name}.menu는 [[이름, 가격], ...] 2개 이상`);
+  }
   const FONTS = ['default', 'sans', 'light'];
   const MARKS = ['leaf', 'heart', 'cup', 'flame', 'star', 'drop', 'circle', 'bar', 'bolt', 'film'];
   for (const [k, v] of [

@@ -161,7 +161,8 @@ export function stepActor(a, dt) {
       const s = Math.min(dist, a.speed * dt);
       const nx = a.pos.x + (dx / dist) * s;
       const nz = a.pos.z + (dz / dist) * s;
-      if (!blocked(nx, nz)) {
+      // 이미 충돌 영역 안에 서 있으면(가구 바로 옆에서 시작 등) 빠져나갈 수 있게 충돌 검사를 건너뜀
+      if (!blocked(nx, nz) || blocked(a.pos.x, a.pos.z)) {
         a.pos.x = nx;
         a.pos.z = nz;
       } else if (!blocked(nx, a.pos.z)) a.pos.x = nx;

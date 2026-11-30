@@ -74,6 +74,9 @@ export const PROPS = {
     const back = signBoard('사회적 거리두기 2m · 마스크 착용', '#2f7fd0', '#ffffff', 6, 1);
     back.position.set(0, 7.5, 6.3);
     back.rotation.y = Math.PI;
+    // 양면이 겹치면 반대쪽 글자가 뒤집혀 보이므로 각자 앞면만
+    bn.material.side = THREE.FrontSide;
+    back.material.side = THREE.FrontSide;
     group.add(back);
   },
 
