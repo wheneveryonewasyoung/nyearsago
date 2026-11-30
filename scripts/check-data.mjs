@@ -1,11 +1,10 @@
 // 연도 데이터 검증: npm run check
 // 새 연도/아이템을 추가한 뒤 PR 올리기 전에 돌려보세요. CI에서도 실행됩니다.
-import { YEARS, YEAR_LIST } from '../src/data/years/index.js';
-import { ITEMS, getItem } from '../src/data/items.js';
+import { readdirSync, existsSync } from 'node:fs';
+import { ITEMS, getItem, applyYearItems } from '../src/data/items.js';
 import { SHOPS, COMMON_SHOPS } from '../src/data/shops.js';
 import { GENRE } from '../src/data/cinema.js';
 
-const PROPS = ['hotteok', 'distancing', 'checkin2020', 'delivery2020', 'banners2020', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
 const REQUIRED = [
   'year',
   'song',
@@ -29,6 +28,17 @@ const REQUIRED = [
   'cosmetics',
   'bgm',
 ];
+// src/years/<4자리 연도>/data.js 를 모두 읽음 (브라우저의 src/years/index.js 와 같은 규칙)
+const YEARS_DIR = new URL('../src/years/', import.meta.url);
+const YEAR_LIST = readdirSync(YEARS_DIR)
+  .filter((d) => /^\d{4}$/.test(d))
+  .map(Number)
+  .sort((a, b) => a - b);
+const YEARS = {};
+for (const y of YEAR_LIST) {
+  YEARS[y] = (await import(new URL(`${y}/data.js`, YEARS_DIR))).default;
+  applyYearItems(YEARS[y]);
+}
 const errors = [];
 const err = (y, m) => errors.push(`[${y}] ${m}`);
 
@@ -39,9 +49,18 @@ for (const y of YEAR_LIST) {
   if ((Y.posters || []).length < 4) err(y, 'posters는 4개 이상 필요');
   if ((Y.shops || []).length !== 4) err(y, 'shops(연도 전용 가게)는 정확히 4개');
   for (const k of Y.shops || []) {
-    if (!SHOPS[k]) err(y, `shops: data/shops.js에 없는 가게 ${k}`);
-    if (COMMON_SHOPS.includes(k)) err(y, `shops: ${k}는 공통 가게라 넣지 않아도 됨`);
+    if (COMMON_SHOPS.includes(k) || SHOPS[k])
+      err(y, `shops: ${k}는 공용 가게 key라 연도 전용으로 쓸 수 없음`);
+    if (!Y.storefronts?.[k]?.full) err(y, `storefronts.${k}: 연도 전용 가게는 full(업종 이름)도 필요`);
   }
+  if (!existsSync(new URL(`${y}/shops.js`, YEARS_DIR)))
+    err(y, `src/years/${y}/shops.js 없음 (전용 가게 실내)`);
+  else {
+    const src = (await import('node:fs')).readFileSync(new URL(`${y}/shops.js`, YEARS_DIR), 'utf8');
+    for (const k of Y.shops || [])
+      if (!new RegExp(`key:\\s*'${k}'`).test(src)) err(y, `shops.js에 key: '${k}' 실내 정의 없음`);
+  }
+  if (Y.props) err(y, 'props 필드는 없어짐 — 소품은 src/years/<연도>/props.js 에 함수로 두면 자동 실행');
   for (const k of [...COMMON_SHOPS, ...(Y.shops || [])])
     if (!Y.storefronts?.[k]?.name) err(y, `storefronts.${k}: 간판 이름(name) 필요`);
   if ((Y.fillers || []).length !== 4 || Y.fillers.some((f) => !f.name || !f.bg || !f.fg))
@@ -84,7 +103,6 @@ for (const y of YEAR_LIST) {
   for (const c of [...(Y.conv?.drinks || []), ...(Y.conv?.snacks || [])])
     for (const [slot, id] of Object.entries(c.equip || {}))
       if (!getItem(slot, id)) err(y, `conv.equip: 없는 아이템 ${slot}:${id}`);
-  for (const p of Y.props || []) if (!PROPS.includes(p)) err(y, `props: 없는 소품 ${p}`);
   const b = Y.bgm || {};
   for (const k of ['lead', 'bass'])
     if (!Array.isArray(b[k]) || b[k].length !== 16) err(y, `bgm.${k}는 16칸이어야 함`);

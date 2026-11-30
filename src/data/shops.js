@@ -1,8 +1,8 @@
 /**
- * 가게 목록과 거리 배치.
- * - 공통 가게(COMMON_SHOPS)는 모든 연도에 있음
- * - 연도 전용 가게는 data/years/<연도>.js 의 shops 배열(4개)로 지정
- * - 실내 맵과 기능은 src/interiors/ 에 key 이름으로 구현
+ * 모든 연도 공통 가게 목록과 거리 배치. (연도 브랜치에서는 고치지 않는 공용 파일)
+ * - 공통 가게(COMMON_SHOPS)는 모든 연도에 있음. 이름·색은 연도 data.js 의 storefronts 가 덮어씀
+ * - 연도 전용 가게는 src/years/<연도>/data.js 의 shops 배열(4개) + storefronts[key] { name, full }
+ *   실내는 src/years/<연도>/shops.js
  */
 export const SHOPS = {
   // 공통
@@ -17,22 +17,6 @@ export const SHOPS = {
   cinemaHall: { name: '상영관', full: '상영관' },
   // 모퉁이 가게 (이름·종류는 연도 데이터 fillers[i])
   filler: { name: '가게', full: '' },
-  // 2013
-  pcbang: { name: '레벨업 PC방', full: 'PC방' },
-  phoneshop: { name: 'LTE 폰마트', full: '휴대폰 할인매장' },
-  arcade: { name: '추억 오락실', full: '오락실' },
-  album: { name: '음반나라', full: '음반 매장' },
-  // 2020
-  // 2020 — 그 시절 유행 가게 이름 느낌의 가상 상호 (실존 상호 아님)
-  pharmacy: { name: '중앙약국', full: '약국 · 공적 마스크' },
-  bubbletea: { name: '흑당공방', full: '흑당 버블티' },
-  malatang: { name: '홍마라탕', full: '마라탕' },
-  mealkit: { name: '오늘밀키트 24', full: '무인 밀키트' },
-  // 2026
-  popup: { name: 'POP-UP STORE', full: '팝업스토어' },
-  photobooth: { name: '네컷하우스', full: '셀프 사진관' },
-  icecream: { name: '얼음나라', full: '무인 아이스크림' },
-  cardshop: { name: '카드던전', full: '카드샵' },
 };
 
 /**
@@ -59,7 +43,7 @@ export const SLOTX = [
 /**
  * 슬롯 배치 (왼쪽 x−부터)
  *  'C0'~'C3' = 공통 가게, 'Y0'~'Y3' = 그 해 전용 가게 (들어갈 수 있음)
- *  'F0'~'F3' = 그 해 fillers 간판만 있는 건물 (못 들어감)
+ *  'F0'~'F3' = 그 해 fillers 모퉁이 가게 (src/interiors/fillers.js 공용 실내)
  */
 export const LAYOUT = {
   north: ['F0', 'C0', 'Y0', 'C1', 'Y1', 'F1'],

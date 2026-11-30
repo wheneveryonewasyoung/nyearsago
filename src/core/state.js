@@ -1,4 +1,4 @@
-import { YEAR_LIST, DEFAULT_YEAR } from '../data/years/index.js';
+import { YEAR_LIST, DEFAULT_YEAR } from '../years/index.js';
 import { DEFAULT_OUTFIT } from '../data/items.js';
 
 const STORAGE_KEY = 'eh_profile';

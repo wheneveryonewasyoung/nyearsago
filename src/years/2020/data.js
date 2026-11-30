@@ -1,4 +1,4 @@
-import { look } from '../items.js';
+import { look } from '../../data/items.js';
 
 /** 2020년 거리 — 코로나19 시기. 필드 설명은 docs/YEAR_DATA.md 참고 */
 export default {
@@ -47,10 +47,24 @@ export default {
     },
     karaoke: { name: '코인노래연습장', bg: '#222222', fg: '#ff5fa2', style: 'flat', aframe: '1곡 500원' },
     cos: { name: '오리브영', bg: '#ffffff', fg: '#8cbf26', style: 'panel', font: 'sans', aframe: '올영세일' },
-    pharmacy: { name: '하나약국', bg: '#2f9e5e', fg: '#ffffff', style: 'flat', aframe: '공적 마스크 판매' },
-    bubbletea: { name: '타이거슈거', bg: '#1a1a1a', fg: '#e8c28a', style: 'panel', aframe: '흑당 버블티' },
-    malatang: { name: '탕화쿵후', bg: '#c8102e', fg: '#ffd23f', style: 'panel' },
-    mealkit: { name: '집밥키트24', bg: '#ff8a5b', fg: '#ffffff', style: 'flat' },
+    pharmacy: {
+      name: '하나약국',
+      full: '약국 · 공적 마스크',
+      bg: '#2f9e5e',
+      fg: '#ffffff',
+      style: 'flat',
+      aframe: '공적 마스크 판매',
+    },
+    bubbletea: {
+      name: '타이거슈거',
+      full: '흑당 버블티',
+      bg: '#1a1a1a',
+      fg: '#e8c28a',
+      style: 'panel',
+      aframe: '흑당 버블티',
+    },
+    malatang: { name: '탕화쿵후', full: '마라탕', bg: '#c8102e', fg: '#ffd23f', style: 'panel' },
+    mealkit: { name: '집밥키트24', full: '무인 밀키트', bg: '#ff8a5b', fg: '#ffffff', style: 'flat' },
   },
   fillers: [
     {
@@ -153,7 +167,6 @@ export default {
     '임대 문의',
   ],
   shops: ['pharmacy', 'bubbletea', 'malatang', 'mealkit'],
-  props: ['distancing', 'checkin2020', 'delivery2020', 'banners2020'],
   /** 이 연도에 반드시 착용해야 하는 슬롯 (없으면 수군거림) */
   required: {
     face: {

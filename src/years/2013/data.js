@@ -1,4 +1,4 @@
-import { look } from '../items.js';
+import { look } from '../../data/items.js';
 
 /** 2013년 거리. 필드 설명은 docs/YEAR_DATA.md 참고 */
 export default {
@@ -70,10 +70,24 @@ export default {
       mark: 'heart',
       aframe: '쿠션 팩트 세일',
     },
-    pcbang: { name: '레벨업 PC방', bg: '#111318', fg: '#6fb6ff', style: 'panel', aframe: '1시간 1,000원' },
-    phoneshop: { name: 'LTE 폰마트', bg: '#d7262b', fg: '#ffffff', style: 'panel', aframe: 'LTE 공짜폰' },
-    arcade: { name: '추억 오락실', bg: '#ff4f8b', fg: '#ffffff', style: 'panel' },
-    album: { name: '음반나라', bg: '#2b2b2b', fg: '#ffd23f', style: 'panel' },
+    pcbang: {
+      name: '레벨업 PC방',
+      full: 'PC방',
+      bg: '#111318',
+      fg: '#6fb6ff',
+      style: 'panel',
+      aframe: '1시간 1,000원',
+    },
+    phoneshop: {
+      name: 'LTE 폰마트',
+      full: '휴대폰 할인매장',
+      bg: '#d7262b',
+      fg: '#ffffff',
+      style: 'panel',
+      aframe: 'LTE 공짜폰',
+    },
+    arcade: { name: '추억 오락실', full: '오락실', bg: '#ff4f8b', fg: '#ffffff', style: 'panel' },
+    album: { name: '음반나라', full: '음반 매장', bg: '#2b2b2b', fg: '#ffd23f', style: 'panel' },
   },
   /** 들어갈 수 없는 건물 1층 간판 4곳 */
   fillers: [
@@ -179,9 +193,8 @@ export default {
     'DVD방',
     '만화방',
   ],
-  /** 이 해에만 있는 가게 4곳 (src/interiors/shops2013.js) */
+  /** 이 해에만 있는 가게 4곳 (실내는 같은 폴더 shops.js) */
   shops: ['pcbang', 'phoneshop', 'arcade', 'album'],
-  props: ['hotteok'],
   /** 그 해 음악·드라마 포스터 (노래방·음반 매장 안에만). 실존 인물 사진은 쓰지 않고 글자 디자인만 (초상권) */
   posters: [
     { title: '젠틀맨', sub: '싸이', tag: 'NEW SINGLE', bg: '#111111', fg: '#ffd23f' },

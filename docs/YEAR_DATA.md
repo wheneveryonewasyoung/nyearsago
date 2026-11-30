@@ -1,15 +1,15 @@
 # 연도 데이터 작성 가이드
 
-연도 하나 = `src/data/years/<연도>.js` 파일 하나입니다. 코드 수정 없이 데이터만으로 연도가 추가됩니다.
+연도 하나 = `src/years/<연도>/` 폴더 하나이고, 이 문서는 그 안의 `data.js` 필드 설명입니다. 폴더 규칙은 [src/years/README.md](../src/years/README.md).
 
 ## 새 연도 추가 순서
 
-1. `src/data/years/2013.js`를 복사해 `2016.js`로 저장하고 `year: 2016`으로 수정
-   - 그 해 전용 가게 4곳(`shops`)이 아직 없으면 [INTERIORS.md](INTERIORS.md) 참고해서 실내도 만들기
-2. `src/data/years/index.js`에 import 추가하고 배열에 넣기
-3. `src/data/items.js`에서 그 해 유행한 아이템의 `eras`에 `2016` 추가 (새 아이템이 필요하면 추가)
-4. `npm run check` → `npm run dev`로 걸어보며 확인
-5. PR에 **출처 링크** 첨부
+1. `main`에서 `year/2016` 브랜치 생성 → `cp -r src/years/2013 src/years/2016`
+2. `src/years/2016/data.js` 의 `year: 2016` 으로 바꾸고 내용 수정 (폴더만 있으면 자동 등록)
+   - 전용 가게 4곳은 `shops` + `storefronts[key] { name, full }` + `shops.js` 실내 ([INTERIORS.md](INTERIORS.md))
+   - 거리 소품은 `props.js`, 그 해 옷은 `items` 필드
+3. `npm run check` → `npm run dev`로 걸어보며 확인
+4. PR에 **출처 링크** 첨부 (폴더 `README.md` 출처 표에도)
 
 ## 필드
 
@@ -21,9 +21,10 @@
 | `led`         | `{ text, from, to }`                                                            | 아케이드 LED 천장 문구와 그라데이션                                                                                                                |
 | `signs`       | `[[배경, 글자], ...]`                                                           | 간판 색 팔레트 (그 시절 간판 느낌)                                                                                                                 |
 | `shops`       | `string[4]`                                                                     | 그 해에만 있는 가게 4곳의 key (`data/shops.js`, 실내는 `src/interiors/`)                                                                           |
-| `props`       | `string[]`                                                                      | 거리 소품 이름 — `src/world/props.js`에 정의된 것                                                                                                  |
 | `posters`     | `[{ title, sub, tag, bg, fg }]`                                                 | 음악 포스터 (4개 이상) — **노래방·음반 매장 안팎에만** 붙음. 글자 디자인만, 실존 인물 사진 금지. 거리에는 포스터를 붙이지 않음                     |
-| `storefronts` | `{ [가게 key]: { name, sub?, bg?, fg?, style?, aframe? } }`                     | 그 해 간판. 공통 4곳(`conv` `cloth` `karaoke` `cos`) + `shops` 4곳 전부 `name` 필수. 실내 벽 간판·메뉴 제목도 이 이름을 씀                         |
+| `items`       | `{ add: { top: [...] }, trend: { bottom: ['slacks'] } }`                        | (선택) 그 해 옷: `add` 새 아이템(`{ id, n, c, s }`, eras 생략 시 그 해) · `trend` 기존 아이템을 그 해 유행으로                                     |
+| `shopPosters` | `{ conv: [{ title, sub, tag, bg, fg }] }`                                       | (선택) 공용 가게 안 포스터를 그 해 것으로 교체                                                                                                     |
+| `storefronts` | `{ [가게 key]: { name, full?, sub?, bg?, fg?, style?, aframe? } }`              | 그 해 간판. 공통 4곳(`conv` `cloth` `karaoke` `cos`) + `shops` 4곳 전부 `name` 필수. 실내 벽 간판·메뉴 제목도 이 이름을 씀                         |
 | `fillers`     | `[{ name, bg, fg, kind, menu, sub?, style?, font?, mark?, aframe? }] × 4`       | 모퉁이 가게 4곳(F0~F3). 들어갈 수 있음 — `kind`: tteok(분식) · cafe · tea(버블티) · bakery · beauty(로드숍) · daiso, `menu`: `[[이름, 가격], ...]` |
 | `cinema`      | `{ name, bg, fg, style, counter, kiosks, snackKiosk, covid, ticket, halls[4] }` | 골목 끝 영화관. `counter` 유인 매표소 여부 · `kiosks` 무인발권기 수 · `snackKiosk` 매점 키오스크 · `covid` 방역 연출 · `ticket` 성인 가격          |
 | `movies`      | `[{ title, genre, when, note }] × 4`                                            | 상영관마다 1편. `genre`: drama · scifi · historical · action · thriller · zombie · adventure (`src/data/cinema.js`)                                |

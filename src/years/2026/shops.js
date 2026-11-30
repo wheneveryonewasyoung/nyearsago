@@ -1,10 +1,10 @@
-import { rnd, esc } from '../core/utils.js';
-import { shopName, wallColors } from '../core/shop.js';
-import { npcs, say, player } from '../actors/actors.js';
-import { menu, addItem, playerSay, later } from '../ui/menus.js';
-import { openModal, closeModal, setModalBody, modal } from '../ui/modal.js';
-import { toast } from '../ui/hud.js';
-import { setStudioAvatar, sizeStudio, snapshot } from '../ui/studio.js';
+import { rnd, esc } from '../../core/utils.js';
+import { shopName, wallColors } from '../../core/shop.js';
+import { npcs, say, player } from '../../actors/actors.js';
+import { menu, addItem, playerSay, later } from '../../ui/menus.js';
+import { openModal, closeModal, setModalBody, modal } from '../../ui/modal.js';
+import { toast } from '../../ui/hud.js';
+import { setStudioAvatar, sizeStudio, snapshot } from '../../ui/studio.js';
 
 /* 2026년에만 있는 가게 4곳: 팝업스토어 · 셀프 사진관 · 무인 아이스크림 · 카드샵 */
 

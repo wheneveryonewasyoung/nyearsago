@@ -11,7 +11,7 @@ import { esc } from '../core/utils.js';
 /*
  * 모든 연도에 있는 가게 4곳 + 학교.
  * 가게 하나 = { key, size:{w,d}, theme, camera?, chatter?(Y), build(ctx) }
- * ctx 사용법은 docs/INTERIORS.md 참고. 연도별 내용(상품, 칠판 등)은 data/years/<연도>.js 에서 읽음.
+ * ctx 사용법은 docs/INTERIORS.md 참고. 연도별 내용(상품, 칠판 등)은 src/years/<연도>/data.js 에서 읽음.
  */
 
 const staffSay = (text) => {

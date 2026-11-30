@@ -1,6 +1,6 @@
 import { $, esc } from '../core/utils.js';
 import { S } from '../core/state.js';
-import { YEARS, YEAR_LIST } from '../data/years/index.js';
+import { YEARS, YEAR_LIST } from '../years/index.js';
 
 export function toast(text, ms = 3200) {
   const box = $('#toast');

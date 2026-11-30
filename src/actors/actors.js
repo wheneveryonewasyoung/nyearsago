@@ -1,6 +1,6 @@
 import { THREE, scene } from '../core/engine.js';
 import { esc, rnd } from '../core/utils.js';
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 import { DEFAULT_OUTFIT, getItem } from '../data/items.js';
 import { MAP } from '../world/map.js';
 import { STREET_WANDER } from '../world/static.js';

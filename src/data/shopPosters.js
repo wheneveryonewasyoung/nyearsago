@@ -6,6 +6,8 @@
 const P = (title, sub, tag, bg, fg) => ({ title, sub, tag, bg, fg });
 
 export function shopPosters(key, Y) {
+  // 연도 폴더 data.js 의 shopPosters: { conv: [{ title, sub, tag, bg, fg }] } 가 있으면 그걸 씀
+  if (Y.shopPosters?.[key]) return Y.shopPosters[key];
   const y = Y.year;
   switch (key) {
     case 'karaoke':

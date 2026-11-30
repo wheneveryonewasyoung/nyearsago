@@ -7,7 +7,7 @@
  *   bottom: n(기본) | skinny | wide | skirt
  *   head: cap | snap | beanie
  * - say: (선택) 이 아이템 전용 수군거림 문구 { past: [], future: [] }
- * 새 연도를 추가하면 해당 연도에 유행한 아이템의 eras에 연도를 추가하세요.
+ * 연도 브랜치에서는 이 파일 대신 src/years/<연도>/data.js 의 items 로 추가·표시하세요 (applyYearItems).
  */
 export const ITEMS = {
   top: [
@@ -85,3 +85,24 @@ export const look = (top, bottom, head = 'none', face = 'none', ear = 'none') =>
   face,
   ear,
 });
+
+/**
+ * 연도 폴더 data.js 의 items 반영 (src/years/index.js 와 check-data 가 호출)
+ *   items: {
+ *     add:   { top: [{ id: 'newcoat', n: '이름', c: 0x112233, s: 'j' }] },   // 새 아이템 (eras 생략 시 그 해만)
+ *     trend: { bottom: ['slacks'] },                                         // 기존 아이템을 그 해 유행으로 표시
+ *   }
+ */
+export function applyYearItems(Y) {
+  const it = Y.items;
+  if (!it) return;
+  for (const [slot, list] of Object.entries(it.add || {}))
+    for (const item of list)
+      if (ITEMS[slot] && !ITEMS[slot].some((x) => x.id === item.id))
+        ITEMS[slot].push({ eras: [Y.year], ...item });
+  for (const [slot, ids] of Object.entries(it.trend || {}))
+    for (const id of ids) {
+      const x = ITEMS[slot]?.find((i) => i.id === id);
+      if (x && Array.isArray(x.eras) && !x.eras.includes(Y.year)) x.eras.push(Y.year);
+    }
+}

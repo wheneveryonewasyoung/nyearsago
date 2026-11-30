@@ -2,7 +2,7 @@ import { THREE, scene, camera, canvas, sun, composer, resizeRenderer } from './c
 import { FRONT_Z } from './world/static.js';
 import { $, rnd } from './core/utils.js';
 import { S, saveProfile } from './core/state.js';
-import { YEARS } from './data/years/index.js';
+import { YEARS } from './years/index.js';
 import { MAP } from './world/map.js';
 import { buildYear, useStreetMap } from './world/yearWorld.js';
 import { enterShop, leaveShop } from './world/interior.js';

@@ -6,7 +6,7 @@
 
 - [ ] 월드/3D (`src/world`)
 - [ ] 아바타/의상 (`src/actors`, `src/data/items.js`)
-- [ ] 연도 데이터·고증 (`src/data/years`)
+- [ ] 연도 작업 (`src/years/<연도>`) — 연도:
 - [ ] UI/휴대폰 (`src/ui`, `styles.css`)
 - [ ] 오디오 (`src/systems/audio.js`)
 - [ ] 문서/설정

@@ -1,6 +1,6 @@
 import { rnd } from '../core/utils.js';
 import { S } from '../core/state.js';
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 import { SLOTS, getItem, isInEra, lastEra } from '../data/items.js';
 import { player } from '../actors/actors.js';
 

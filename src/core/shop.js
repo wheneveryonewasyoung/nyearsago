@@ -1,5 +1,5 @@
 import { S } from './state.js';
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 import { shopInfo } from '../data/shops.js';
 
 /** 지금 연도의 가게 정보 (간판 이름·색 포함) */

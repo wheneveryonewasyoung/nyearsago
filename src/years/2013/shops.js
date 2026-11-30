@@ -1,9 +1,9 @@
-import { rnd, esc } from '../core/utils.js';
-import { shopName, wallColors } from '../core/shop.js';
-import { npcs, say } from '../actors/actors.js';
-import { menu, notice, addItem, playerSay, later } from '../ui/menus.js';
-import { openModal, setModalBody, modal } from '../ui/modal.js';
-import { toast } from '../ui/hud.js';
+import { rnd, esc } from '../../core/utils.js';
+import { shopName, wallColors } from '../../core/shop.js';
+import { npcs, say } from '../../actors/actors.js';
+import { menu, notice, addItem, playerSay, later } from '../../ui/menus.js';
+import { openModal, setModalBody, modal } from '../../ui/modal.js';
+import { toast } from '../../ui/hud.js';
 
 /* 2013년에만 있는 가게 4곳: PC방 · 휴대폰 할인매장 · 오락실 · 음반 매장 */
 

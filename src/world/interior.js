@@ -1,7 +1,7 @@
 import { THREE, scene, setLights, disposeTree } from '../core/engine.js';
 import { rnd } from '../core/utils.js';
 import { S } from '../core/state.js';
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 import { shopPosters } from '../data/shopPosters.js';
 import { curShop } from '../core/shop.js';
 import { withLoading } from '../ui/loading.js';

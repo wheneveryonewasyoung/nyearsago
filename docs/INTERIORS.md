@@ -24,7 +24,7 @@ export const mystore = {
 
 | 이름                                                                              | 설명                                                                                                                                                                                             |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ctx.Y`, `ctx.year`                                                               | 그 해 데이터 (`data/years/<연도>.js`)                                                                                                                                                            |
+| `ctx.Y`, `ctx.year`                                                               | 그 해 데이터 (`src/years/<연도>/data.js`)                                                                                                                                                        |
 | `ctx.kit`                                                                         | 가구 키트 (`src/interiors/kit.js`) — `shelf`, `fridge`, `counter`, `table`, `sofa`, `screen`, `machine`, `rack`, `mirror`, `desk`, `pc`, `kiosk`, `booth`, `plant`, `wallSign`, `box`, `glowDot` |
 | `ctx.hotspot({ id, x, z, label, verb, act, mesh? })`                              | 상호작용 지점. 바닥에 노란 원 + 이름표, 가까이 가면 `E`. `mesh`를 주면 그 가구 클릭 시 걸어감                                                                                                    |
 | `ctx.staff(x, z, look?)`                                                          | 직원 (제자리)                                                                                                                                                                                    |
@@ -61,7 +61,10 @@ export const mystore = {
 
 ## 새 가게 추가 순서
 
-1. `src/data/shops.js` 에 `{ name, full }` 추가
-2. 파일에 객체 작성 → `src/interiors/index.js` 가 자동 등록 (export 하면 됨)
-3. 연도 전용이면 그 해 `data/years/<연도>.js` 의 `shops` 배열(4개)에 key 넣기
-4. `npm run check` → `npm run dev` 후 콘솔에서 `__nyears.enter('mystore')` 로 바로 들어가 확인
+**연도 전용 가게** (연도 브랜치에서)
+
+1. `src/years/<연도>/data.js` 의 `shops` 배열(4개)에 key, `storefronts[key]` 에 `{ name, full, bg, fg }`
+2. `src/years/<연도>/shops.js` 에 `export const <key> = { key: '<key>', size, theme, build(ctx) { … } }` — 자동 등록
+3. `npm run check` → `npm run dev` 후 콘솔에서 `__nyears.enter('<key>')` 로 바로 들어가 확인
+
+**모든 연도 공통 가게** (`feat/` 브랜치에서): `src/data/shops.js` 에 `{ name, full }` 추가 → `src/interiors/` 에 객체 작성 (export 하면 자동 등록)

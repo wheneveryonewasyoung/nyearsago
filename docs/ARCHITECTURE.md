@@ -8,7 +8,7 @@ main.js ─ 폰트 로드 ─▶ game.boot()
                          ├─ setYear(year)             ─▶ world/yearWorld.buildYear()  가게·포스터·소품·조명
                          │                            ─▶ actors.spawnStreetNPCs()     그 해 NPC
                          ├─ 가게 문 hotspot(E)         ─▶ world/interior.enterShop()   거리 숨기고 실내 짓기
-                         │                               (interiors/<가게>.build(ctx)) / leaveShop()
+                         │                               (interiors/* · years/<연도>/shops.js 의 build(ctx)) / leaveShop()
                          └─ requestAnimationFrame(frame)
                                  ├─ 입력(클릭/WASD) → player.target
                                  ├─ actors.stepActor()   이동·충돌·애니메이션
@@ -20,6 +20,12 @@ main.js ─ 폰트 로드 ─▶ game.boot()
 ## 맵
 
 `world/map.js`의 `MAP` 하나가 "지금 있는 곳"입니다 (거리 또는 가게 실내). 이동 경계·충돌·클릭 대상·상호작용 지점·카메라 고정 여부가 전부 여기 들어 있고, 이동/클릭/상호작용 코드는 MAP만 봅니다. 실내는 거리와 같은 씬에 짓고 거리(`streetRoot`)와 거리 NPC를 숨겼다가 나올 때 되돌립니다.
+
+## 연도 폴더
+
+`src/years/<연도>/` 의 `data.js` · `shops.js` · `props.js` 는 `import.meta.glob` 으로 자동 등록됩니다
+(`years/index.js`, `years/modules.js`). 그래서 연도를 추가하거나 연도 안에서 작업할 때 공용 파일을 고칠 일이 없고,
+연도 브랜치끼리 충돌하지 않습니다. `scripts/check-data.mjs` 는 Node에서 같은 규칙으로 폴더를 읽어 검증합니다.
 
 ## 모듈 의존 방향
 

@@ -1,4 +1,4 @@
-import { look } from '../items.js';
+import { look } from '../../data/items.js';
 
 /**
  * 2026년 거리. 필드 설명은 docs/YEAR_DATA.md 참고
@@ -63,17 +63,31 @@ export default {
       font: 'sans',
       aframe: '올영세일',
     },
-    popup: { name: 'POP-UP STORE', bg: '#b78cff', fg: '#ffffff', style: 'channel', aframe: '오늘 오픈' },
+    popup: {
+      name: 'POP-UP STORE',
+      full: '팝업스토어',
+      bg: '#b78cff',
+      fg: '#ffffff',
+      style: 'channel',
+      aframe: '오늘 오픈',
+    },
     photobooth: {
       name: '인생내컷',
+      full: '셀프 사진관',
       bg: '#ffffff',
       fg: '#ffffff',
       style: 'channel',
       font: 'light',
       aframe: '신규 프레임',
     },
-    icecream: { name: '무인 아이스크림 할인점', bg: '#4fc3f7', fg: '#ffffff', style: 'channel' },
-    cardshop: { name: '카드던전', bg: '#ffd23f', fg: '#1d1d1f', style: 'channel' },
+    icecream: {
+      name: '무인 아이스크림 할인점',
+      full: '무인 아이스크림',
+      bg: '#4fc3f7',
+      fg: '#ffffff',
+      style: 'channel',
+    },
+    cardshop: { name: '카드던전', full: '카드샵', bg: '#ffd23f', fg: '#1d1d1f', style: 'channel' },
   },
   fillers: [
     {
@@ -185,7 +199,6 @@ export default {
     'PT 스튜디오',
   ],
   shops: ['popup', 'photobooth', 'icecream', 'cardshop'],
-  props: ['scooters', 'kiosk'],
   posters: [
     { title: 'BANG BANG', sub: '아이브', tag: '정규 2집', bg: '#1d1d1f', fg: '#ff6fae' },
     { title: '개화', sub: 'AKMU 정규 4집', tag: 'NOW', bg: '#fff4c2', fg: '#3b6b2f' },

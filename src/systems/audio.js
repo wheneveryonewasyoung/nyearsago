@@ -1,4 +1,4 @@
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 
 /*
  * 오리지널 합성 BGM (Web Audio). 실제 음원이 아님!

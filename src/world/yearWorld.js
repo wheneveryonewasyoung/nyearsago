@@ -1,6 +1,6 @@
 import { THREE, setLights, disposeTree } from '../core/engine.js';
 import { mergeStatic } from '../core/merge.js';
-import { YEARS } from '../data/years/index.js';
+import { YEARS } from '../years/index.js';
 import { SHOPS, COMMON_SHOPS, SLOTX, LAYOUT, shopInfo } from '../data/shops.js';
 import { shopPosters } from '../data/shopPosters.js';
 import { signTex, ledTex, texCanvas, SIGN_FONT } from './textures.js';
@@ -30,7 +30,7 @@ import {
   FRONT_Z,
   walkSurfaces,
 } from './static.js';
-import { PROPS } from './props.js';
+import { YEAR_PROPS } from '../years/modules.js';
 import { setMap } from './map.js';
 
 /** 거리의 상호작용 지점 (가게 문 앞). game.js가 MAP.hotspots로 사용 */
@@ -274,10 +274,8 @@ export function buildYear(year, { onEnter }) {
   ledMat.map.wrapS = THREE.RepeatWrapping;
   ledMat.needsUpdate = true;
 
-  for (const name of Y.props || []) {
-    if (PROPS[name]) PROPS[name](yearGroup, streetColliders);
-    else console.warn(`[props] 알 수 없는 소품: ${name}`);
-  }
+  // 그 해 거리 소품: src/years/<연도>/props.js 의 함수 전부
+  for (const fn of Object.values(YEAR_PROPS[year] || {})) fn(yearGroup, streetColliders);
 
   mergeStatic(yearGroup);
   applyStreetLights(year);

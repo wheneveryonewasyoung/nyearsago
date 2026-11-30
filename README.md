@@ -41,22 +41,26 @@ npm run dev      # http://localhost:5173
 
 ```
 src/
+├─ years/             ★ 연도별 작업 폴더 — 연도 브랜치(year/2013 …)는 여기만 고침
+│  ├─ 2013/           data.js(연도 데이터) · shops.js(전용 가게 실내) · props.js(거리 소품) · README.md
+│  ├─ 2020/
+│  ├─ 2026/
+│  ├─ index.js        연도 폴더 자동 등록 (공용)
+│  └─ README.md       연도 브랜치 작업 규칙
 ├─ main.js            진입점 (폰트 로드 후 부팅)
 ├─ game.js            연도 전환 · 입력 · 카메라 · 메인 루프
 ├─ styles.css
 ├─ core/              렌더러·씬(engine), 전역 상태(state), 유틸
-├─ data/              ★ 콘텐츠는 대부분 여기
-│  ├─ years/2013.js   연도별 노래·포스터·전용 가게·NPC 옷·상품·BGM
-│  ├─ items.js        의상 아이템과 유행 연도(eras)
-│  └─ shops.js        가게 이름과 거리 배치
-├─ world/             거리 지형(static), 연도별 가게·포스터(yearWorld), 실내 출입(interior), 현재 맵(map)
-├─ interiors/         ★ 가게 실내: 공통(common), 연도별(shops2013/2020/2026), 가구 키트(kit)
+├─ data/              공용 데이터: 옷 아이템(items), 공통 가게·거리 배치(shops), 영화 장르(cinema), 가게 포스터
+├─ world/             거리 지형(static), 연도별 간판·소품 배치(yearWorld), 실내 출입(interior), 소품 도구(propKit)
+├─ interiors/         공용 실내: 공통 가게(common)·아파트·영화관·모퉁이 가게, 가구 키트(kit), 움직이는 화면(screens)
 ├─ actors/            아바타 모델(avatar), 플레이어·NPC 이동/말풍선(actors)
 ├─ systems/           유행 판정(fit), BGM(audio)
-└─ ui/                HUD, 모달, 메뉴 헬퍼, 인벤토리·미리보기, 탈의실, 온보딩
+└─ ui/                HUD, 모달, 메뉴 헬퍼, 인벤토리·미리보기, 탈의실, 온보딩, 로딩 바
+public/years/<연도>/  연도별 이미지·사운드
 ```
 
-자세한 구조: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · 연도 추가: [docs/YEAR_DATA.md](docs/YEAR_DATA.md) · 가게 만들기: [docs/INTERIORS.md](docs/INTERIORS.md) · 할 일: [docs/ROADMAP.md](docs/ROADMAP.md)
+자세한 구조: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · 연도 작업: [src/years/README.md](src/years/README.md) · 연도 데이터 필드: [docs/YEAR_DATA.md](docs/YEAR_DATA.md) · 가게 만들기: [docs/INTERIORS.md](docs/INTERIORS.md) · 할 일: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 개발 모드(`npm run dev`)에서는 브라우저 콘솔에 `__nyears.enter('pcbang')`, `__nyears.setYear(2020)` 같은 디버그 명령을 쓸 수 있어요.
 

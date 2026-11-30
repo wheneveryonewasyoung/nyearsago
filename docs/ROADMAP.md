@@ -33,6 +33,6 @@
 | ------------- | ------------------------------------------- |
 | 3D/월드       | `src/world`, `src/data/buildings.js`        |
 | 아바타/의상   | `src/actors/avatar.js`, `src/data/items.js` |
-| 고증/데이터   | `src/data/years`                            |
+| 고증/데이터   | `src/years/<연도>` (연도 브랜치)            |
 | UI/프론트     | `src/ui`, `styles.css`                      |
 | 백엔드/인프라 | 신규 `server/` (예정), 배포                 |
