@@ -5,15 +5,21 @@
 ```
 main.js ─ 폰트 로드 ─▶ game.boot()
                          ├─ ui/intro.initIntro()      온보딩 이벤트
-                         ├─ setYear(year)             ─▶ world/yearWorld.buildYear()  간판·소품·조명
-                         │                            ─▶ actors.spawnNPCs()           그 해 NPC
+                         ├─ setYear(year)             ─▶ world/yearWorld.buildYear()  가게·포스터·소품·조명
+                         │                            ─▶ actors.spawnStreetNPCs()     그 해 NPC
+                         ├─ 가게 문 hotspot(E)         ─▶ world/interior.enterShop()   거리 숨기고 실내 짓기
+                         │                               (interiors/<가게>.build(ctx)) / leaveShop()
                          └─ requestAnimationFrame(frame)
                                  ├─ 입력(클릭/WASD) → player.target
                                  ├─ actors.stepActor()   이동·충돌·애니메이션
-                                 ├─ ambient()            NPC 대사 · 수군거림 · 피드 새 글
-                                 ├─ nearDoor()           건물 근처면 "들어가기" 표시
+                                 ├─ ambient()            NPC 대사 · 수군거림
+                                 ├─ nearHotspot()        상호작용 지점 근처면 "E" 버튼 표시
                                  └─ 카메라 추적 · 말풍선 위치 · 렌더
 ```
+
+## 맵
+
+`world/map.js`의 `MAP` 하나가 "지금 있는 곳"입니다 (거리 또는 가게 실내). 이동 경계·충돌·클릭 대상·상호작용 지점·카메라 고정 여부가 전부 여기 들어 있고, 이동/클릭/상호작용 코드는 MAP만 봅니다. 실내는 거리와 같은 씬에 짓고 거리(`streetRoot`)와 거리 NPC를 숨겼다가 나올 때 되돌립니다.
 
 ## 모듈 의존 방향
 
@@ -41,4 +47,5 @@ data  ◀── core ◀── world ◀── actors ◀── systems ◀─�
 | 간판을 캔버스 텍스처로 그림 | 연도별 텍스트만 바꾸면 되니 에셋 없이 확장 가능 |
 | 아바타를 기본 도형으로 조립 | 에셋 0개. glTF로 바꿀 땐 `buildAvatar`만 교체하고 `userData.p` 구조 유지 |
 | 상태는 `core/state.js`의 `S` 하나 | 로그인/서버 붙일 때 동기화 지점이 한 곳 |
-| 피드·프로필은 localStorage/메모리 | 백엔드 전 단계. `ui/phone.js`의 `userPost`/`npcPost`가 API 교체 지점 |
+| 프로필은 localStorage, 가방·가진 옷은 메모리 | 백엔드 전 단계. `S.bag` / `S.owned`가 서버 저장 교체 지점 |
+| 인벤토리 미리보기는 별도 작은 렌더러 (`ui/studio.js`) | 메인 씬과 분리해 내 모습만 그림. 셀프 사진관 촬영도 같은 렌더러 사용 |

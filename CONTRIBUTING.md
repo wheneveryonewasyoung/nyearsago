@@ -26,7 +26,7 @@ git push -u origin feat/my-feature
 `<타입>: <무엇을>` 형식, 한국어 OK.
 
 ```
-feat: 휴대폰에 카톡 앱 추가
+feat: 2016년 전용 가게 추가
 fix: 2020년 마스크 판정 오류 수정
 data: 2016년 연도 데이터 추가
 art: 학교 건물 창문 디테일
@@ -50,7 +50,8 @@ docs: README 실행 방법 보강
 | 월드/3D | `src/world/*`, `src/data/buildings.js` |
 | 아바타/의상 | `src/actors/avatar.js`, `src/data/items.js` |
 | 연도 데이터·고증 | `src/data/years/*.js` (연도별로 파일이 달라 병렬 작업 가능) |
-| UI/휴대폰 | `src/ui/*`, `src/styles.css`, `index.html` |
+| UI/인벤토리 | `src/ui/*`, `src/styles.css`, `index.html` |
+| 가게 실내 | `src/interiors/*` (가게별 객체라 병렬 작업 가능) |
 | 게임 로직 | `src/game.js`, `src/actors/actors.js`, `src/systems/*` |
 
 `src/game.js`와 `src/core/*`는 여러 영역이 의존하니 크게 바꿀 땐 이슈로 먼저 공유해 주세요.

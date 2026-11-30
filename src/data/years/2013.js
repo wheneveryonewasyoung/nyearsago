@@ -20,34 +20,20 @@ export default {
     ['#1b8a4c', '#fff'],
     ['#f4f1ea', '#d7262b'],
   ],
-  fillers: [
-    'PC방',
-    '노래연습장',
-    '휴대폰 할인매장',
-    '카페',
-    '빵집',
-    '분식',
-    '안경점',
-    '신발 편집숍',
-    '오락실',
-    '호프',
-    '액세서리',
-    '문구점',
-  ],
+  /** 이 해에만 있는 가게 4곳 (src/interiors/shops2013.js) */
+  shops: ['pcbang', 'phoneshop', 'arcade', 'album'],
   props: ['hotteok'],
   busAd: 'LTE-A 개통 시작!',
-  phone: { model: 'y2013', network: 'LTE', snsColor: '#3b5b98' },
-  posts: [
-    { user: '김지훈', text: '젠틀맨 뮤비 봤냐 ㅋㅋㅋ 시건방 춤 연습 중', likes: 42 },
-    { user: '이민지', text: '쿠키런 하트 좀 보내주세요ㅠㅠ 카톡으로!!', likes: 17 },
-    { user: '박서연', text: '응답하라 1994 칠봉이파 vs 쓰레기파 투표 ㄱㄱ', likes: 88 },
-    { user: '최현우', text: '은행동 천장 LED 거리 밤에 보면 진짜 예쁨', likes: 31 },
-    { user: '정예린', text: '빠빠빠 직렬5기통 춤 친구들이랑 찍음 ㅋㅋ', likes: 56 },
-    { user: '강동현', text: '폰 바꿨다!! 사진 화질 미쳤음', likes: 24 },
-    { user: '윤하늘', text: '시험 끝나고 노래방 갈 사람', likes: 12 },
-    { user: '조수빈', text: '스키니진 새로 샀는데 너무 끼어서 못 앉겠다', likes: 19 },
+  /** 거리·가게에 붙는 포스터. 실존 인물 사진은 쓰지 않고 글자 디자인만 (초상권) */
+  posters: [
+    { title: '젠틀맨', sub: '싸이', tag: 'NEW SINGLE', bg: '#111111', fg: '#ffd23f' },
+    { title: '빠빠빠', sub: '크레용팝', tag: '직렬 5기통', bg: '#ff4f8b', fg: '#ffffff' },
+    { title: '응답하라 1994', sub: 'tvN 드라마', tag: 'DRAMA', bg: '#2b4c7e', fg: '#f6e7c1' },
+    { title: '으르렁', sub: '엑소', tag: 'REPACKAGE', bg: '#e9e4d8', fg: '#1b1b1b' },
+    { title: 'I GOT A BOY', sub: '소녀시대', tag: '정규 4집', bg: '#f2c230', fg: '#2b1b0e' },
+    { title: '별에서 온 그대', sub: 'SBS 수목드라마', tag: 'COMING SOON', bg: '#0d1b3e', fg: '#c9b6ff' },
+    { title: 'LTE-A 개통', sub: '두 배 빠른 속도', tag: 'AD', bg: '#d7262b', fg: '#ffffff' },
   ],
-  replies: ['ㅋㅋㅋㅋ 좋아요 누르고 감', '헐 대박', '나도 데려가ㅠ', '인증샷 ㄱㄱ', '방가방가~'],
   chatter: [
     '젠틀맨 춤 출 줄 알아?',
     '쿠키런 하트 좀 보내줘',
@@ -72,20 +58,21 @@ export default {
     lines: ['스마트폰은 아침 조회 때 걷습니다', '급식: 짜장밥 · 탕수육', '방과후 영어 듣기 평가 대비반'],
     attend: '출석! (몰래 쿠키런 한 판…)',
   },
-  food: [
-    { name: '칼국수', price: '5,000원', desc: '은행동 하면 칼국수' },
-    { name: '수육 (소)', price: '12,000원', desc: '친구랑 나눠 먹기' },
-    { name: '비빔밥', price: '5,500원', desc: '점심 특선' },
-  ],
-  conv: [
-    { name: '바나나맛 우유', price: '1,200원', desc: '목욕탕 감성 그대로' },
-    { name: '삼각김밥 1+1', price: '1,000원', desc: '학생들의 점심' },
-    { name: '컵라면', price: '1,000원', desc: '편의점 창가 자리 국룰' },
-  ],
+  conv: {
+    drinks: [
+      { name: '바나나맛 우유', price: '1,200원', desc: '목욕탕 감성 그대로' },
+      { name: '캔 커피', price: '1,000원', desc: '야자 필수품' },
+    ],
+    snacks: [
+      { name: '삼각김밥 1+1', price: '1,000원', desc: '학생들의 점심' },
+      { name: '컵라면', price: '1,000원', desc: '편의점 창가 자리 국룰' },
+      { name: '빼빼로', price: '1,200원', desc: '11월 대목' },
+    ],
+  },
   cosmetics: [
-    { name: '쿠션 팩트', desc: '올해 제일 핫한 아이템' },
-    { name: 'BB크림', desc: '자연스러운 피부 표현' },
-    { name: '물광 틴트', desc: '입술 물들이기' },
+    { name: '쿠션 팩트', price: '18,000원', desc: '올해 제일 핫한 아이템' },
+    { name: 'BB크림', price: '9,800원', desc: '자연스러운 피부 표현' },
+    { name: '물광 틴트', price: '7,000원', desc: '입술 물들이기' },
   ],
   // 오리지널 합성 BGM (실제 음원 아님). 8분음표 16스텝 = 2마디 루프, 값은 MIDI 노트 번호
   bgm: {

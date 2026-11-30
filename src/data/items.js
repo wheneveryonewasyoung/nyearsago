@@ -11,6 +11,7 @@
  */
 export const ITEMS = {
   top: [
+    { id: 'tee', n: '기본 흰 티셔츠', c: 0xf1efe8, eras: 'ALL', s: 'j' },
     { id: 'uniform_j', n: '교복 재킷', c: 0x2f3d63, eras: 'ALL', s: 'j' },
     { id: 'gwajam', n: '과잠', c: 0x35507a, eras: 'ALL', s: 'j' },
     { id: 'down', n: '프리미엄 다운 패딩', c: 0x1f2022, eras: [2013], s: 'puffy' },
@@ -22,6 +23,7 @@ export const ITEMS = {
     { id: 'varsity', n: '바시티 재킷', c: 0x7a2430, eras: [2026], s: 'j' },
   ],
   bottom: [
+    { id: 'straight', n: '기본 일자 청바지', c: 0x4a5f86, eras: 'ALL', s: 'n' },
     { id: 'uniform_p', n: '교복 바지', c: 0x2a2d36, eras: 'ALL', s: 'n' },
     { id: 'uniform_s', n: '교복 치마', c: 0x3a3f58, eras: 'ALL', s: 'skirt' },
     { id: 'skinny', n: '스키니진', c: 0x3b4f7a, eras: [2013], s: 'skinny' },
@@ -72,27 +74,8 @@ const INDEX = {};
 for (const slot in ITEMS) for (const it of ITEMS[slot]) INDEX[slot + ':' + it.id] = it;
 export const getItem = (slot, id) => INDEX[slot + ':' + id];
 
-/** 온보딩 기본 옷차림 프리셋 (성별별) */
-export const LOOKS = [
-  {
-    id: 'school',
-    n: '교복',
-    m: { top: 'uniform_j', bottom: 'uniform_p', head: 'none', face: 'none', ear: 'none' },
-    f: { top: 'uniform_j', bottom: 'uniform_s', head: 'none', face: 'none', ear: 'none' },
-  },
-  {
-    id: 'casual',
-    n: '캐주얼',
-    m: { top: 'oversize', bottom: 'slacks', head: 'cap', face: 'none', ear: 'buds' },
-    f: { top: 'oversize', bottom: 'slacks', head: 'cap', face: 'none', ear: 'buds' },
-  },
-  {
-    id: 'hiphop',
-    n: '힙합 감성',
-    m: { top: 'down', bottom: 'skinny', head: 'snapback', face: 'none', ear: 'wired' },
-    f: { top: 'down', bottom: 'skinny', head: 'snapback', face: 'none', ear: 'wired' },
-  },
-];
+/** 처음 입장할 때 입는 기본 복장 (어느 연도에도 무난함). 옷은 옷가게에서 바꿈 */
+export const DEFAULT_OUTFIT = { top: 'tee', bottom: 'straight', head: 'none', face: 'none', ear: 'none' };
 
 /** 연도 데이터에서 NPC 룩을 짧게 쓰기 위한 헬퍼 */
 export const look = (top, bottom, head = 'none', face = 'none', ear = 'none') => ({

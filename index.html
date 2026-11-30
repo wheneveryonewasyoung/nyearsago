@@ -16,10 +16,11 @@
     <canvas id="c" tabindex="0" aria-label="은행동 거리 3D 화면"></canvas>
     <div id="labels"></div>
 
+    <!-- 온보딩 -->
     <div id="intro">
       <form class="card glass" id="introForm" autocomplete="off">
         <h1>그때 그 거리</h1>
-        <p class="sub">대전 은행동, 그 해의 노래와 옷과 피드 속을 걸어보세요.</p>
+        <p class="sub">대전 은행동, 그 해의 노래와 가게와 옷차림 속을 걸어보세요.</p>
         <div class="f">
           <label for="nick">닉네임</label
           ><input id="nick" type="text" maxlength="10" placeholder="2~10자" required />
@@ -32,25 +33,29 @@
           </div>
         </div>
         <div class="f">
-          <span class="lab">기본 옷차림</span>
-          <div class="looks" id="lookSeg"></div>
-        </div>
-        <div class="f">
           <span class="lab">도착할 연도</span>
           <div class="seg" id="ySegIntro"></div>
         </div>
+        <p class="hintline">기본 복장으로 출발해요. 옷은 거리의 옷가게에서 바꿀 수 있어요.</p>
         <button class="go" id="goBtn" type="submit" disabled>거리로 나가기</button>
         <p class="fine">지금은 게스트 입장 · 로그인은 다음 버전에서 지원</p>
       </form>
     </div>
 
+    <!-- 게임 HUD -->
     <div id="hud" hidden>
-      <div id="tl" class="glass pill">
-        <button class="ib" id="btnBack" aria-label="캐릭터 다시 만들기">
-          <svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
-        </button>
-        <span class="place">대전 은행동</span>
-        <div class="seg" id="ySeg"></div>
+      <div id="tl">
+        <div class="glass pill row1">
+          <button class="ib" id="btnBack" aria-label="캐릭터 다시 만들기">
+            <svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <span class="place" id="place">대전 은행동</span>
+          <div class="seg" id="ySeg"></div>
+        </div>
+        <div class="glass pill" id="keys">
+          <button data-act="hello"><kbd>H</kbd>인사</button>
+          <button data-act="inv"><kbd>I</kbd>인벤토리</button>
+        </div>
       </div>
       <div id="tr" class="glass pill">
         <span id="np"></span
@@ -60,31 +65,12 @@
       </div>
       <div id="hint" class="glass pill">바닥 클릭으로 이동 · 드래그로 둘러보기 · 휠로 확대/축소 · WASD</div>
       <div id="prompt" class="glass pill" hidden>
-        <span id="promptTxt"></span><button id="btnEnter">들어가기</button>
-      </div>
-      <div id="bar" class="glass pill">
-        <button data-act="hello">
-          <svg class="i" viewBox="0 0 24 24">
-            <path
-              d="M8 13V5.5a1.5 1.5 0 013 0V12M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7a7 7 0 01-7 7 6 6 0 01-5-3l-2.5-4a1.4 1.4 0 012.3-1.6L8 13"
-            /></svg
-          ><span>인사</span>
-        </button>
-        <button data-act="phone">
-          <svg class="i" viewBox="0 0 24 24">
-            <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-            <path d="M10.5 18.5h3" /></svg
-          ><span>휴대폰</span><i id="dot" hidden></i>
-        </button>
-        <button data-act="fit">
-          <svg class="i" viewBox="0 0 24 24">
-            <path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 01-8 0z" /></svg
-          ><span>유행 <b id="fitPct">--%</b></span>
-        </button>
+        <span id="promptTxt"></span><button id="btnAct"></button>
       </div>
       <div id="toast"></div>
     </div>
 
+    <!-- 공용 모달 -->
     <div id="modal" hidden>
       <div class="panel" role="dialog" aria-modal="true" aria-labelledby="mTitle">
         <div class="ph">
@@ -96,11 +82,31 @@
         <div class="pb" id="mBody"></div>
       </div>
     </div>
-    <div id="phone" hidden>
-      <div class="device" id="device"><div class="scr" id="scr"></div></div>
-    </div>
-    <div id="fade"></div>
 
+    <!-- 인벤토리 (I) -->
+    <div id="inv" hidden>
+      <div class="invp" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+        <div class="ph">
+          <h2 id="invTitle">인벤토리<span class="yr">I 키로 열고 닫기</span></h2>
+          <button class="x" id="invClose" aria-label="닫기">
+            <svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <div class="invb">
+          <div class="studio">
+            <canvas id="studio" aria-label="내 아바타 미리보기"></canvas><span>드래그해서 돌려보기</span>
+          </div>
+          <div class="invr">
+            <h3>착용 중 · 가진 옷</h3>
+            <div id="equip"></div>
+            <h3>가방</h3>
+            <div id="bag"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

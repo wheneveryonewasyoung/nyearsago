@@ -1,5 +1,5 @@
 import { THREE, mesh, mat } from '../core/engine.js';
-import { SLOTX } from '../data/buildings.js';
+import { SLOTX } from '../data/shops.js';
 import { signTex } from './textures.js';
 
 /**

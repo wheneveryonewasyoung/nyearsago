@@ -3,7 +3,7 @@ import { look } from '../items.js';
 /**
  * 2026년 은행동. 필드 설명은 docs/YEAR_DATA.md 참고
  * TODO(고증): 연간 차트가 나오면 song/chart 갱신. 현재는 멜론 2026 상반기 결산 기준
- * TODO(고증): 2026 유행 의상은 초안 — 팀 검토 필요
+ * TODO(고증): 2026 유행 의상·전용 가게는 초안 — 팀 검토 필요
  */
 export default {
   year: 2026,
@@ -24,38 +24,24 @@ export default {
     ['#fff4c2', '#3b3110'],
     ['#e8e0ff', '#2c2350'],
   ],
-  fillers: [
-    '팝업스토어',
-    '셀프 사진관',
-    '카페',
-    '빵집',
-    '무인 아이스크림',
-    '소품숍',
-    '보드게임카페',
-    '휴대폰 매장',
-    '분식',
-    '임대 문의',
-    '포토 굿즈샵',
-    '디저트',
-  ],
+  shops: ['popup', 'photobooth', 'icecream', 'cardshop'],
   props: ['scooters', 'kiosk'],
   busAd: '은행동 야간 버스킹 매주 토요일',
-  phone: { model: 'y2026', network: '5G', snsColor: '#1877f2' },
-  posts: [
-    { user: '김이안', text: 'BANG BANG 챌린지 해봤는데 손동작 어려움', likes: 58 },
-    { user: '박서우', text: '아이오아이 10년 만에 컴백 실화냐', likes: 112 },
-    { user: '최하린', text: '소문의 낙원 무한반복 중', likes: 47 },
-    { user: '이도하', text: '빵집 줄 2시간 섰다… 그래도 감', likes: 66 },
-    { user: '정시아', text: '숏폼 보다가 새벽 3시 됨', likes: 39 },
-    { user: '윤로운', text: '과제 자료 출처 다는 거 까먹어서 다시 냄', likes: 22 },
+  posters: [
+    { title: 'BANG BANG', sub: '아이브', tag: '정규 2집', bg: '#1d1d1f', fg: '#ff6fae' },
+    { title: '개화', sub: 'AKMU 정규 4집', tag: 'NOW', bg: '#fff4c2', fg: '#3b6b2f' },
+    { title: '갑자기', sub: '아이오아이', tag: '10년 만의 컴백', bg: '#e8e0ff', fg: '#3a2a7a' },
+    { title: 'GREENGREEN', sub: '코르티스', tag: 'MINI 2', bg: '#c8ff5a', fg: '#1d1d1f' },
+    { title: '404 (New Era)', sub: '키키', tag: 'NEW', bg: '#d6f0ff', fg: '#1c3550' },
+    { title: 'RUDE!', sub: '하츠투하츠', tag: 'HOUSE', bg: '#ff8a5b', fg: '#ffffff' },
+    { title: '은행동 팝업', sub: '이번 주말 한정', tag: 'POP-UP', bg: '#b78cff', fg: '#ffffff' },
   ],
-  replies: ['ㄹㅇ', '이거 완전 나', '알고리즘이 데려옴', '저장해감', '오 나도 거기 있었는데'],
   chatter: [
     'BANG BANG 챌린지 봤어?',
     '아이오아이 컴백 실화냐',
     '소문의 낙원 계속 듣는 중',
     '빵집 줄 또 길어',
-    '셀프 사진관 갈래?',
+    '네컷 찍으러 갈래?',
     '숏폼 알고리즘 무섭다',
   ],
   greet: ['안녕하세요!', '헉 반가워요', '오 안녕~'],
@@ -74,20 +60,21 @@ export default {
     lines: ['태블릿 꺼내고 학습 앱 접속', '생성형 AI로 찾은 자료엔 꼭 출처 달기', '급식: 마라탕 데이'],
     attend: '출석 완료! (태블릿 충전 30%…)',
   },
-  food: [
-    { name: '칼국수', price: '9,000원', desc: '키오스크로 주문' },
-    { name: '수육 (소)', price: '22,000원', desc: '웨이팅 앱 등록' },
-    { name: '비빔밥', price: '9,500원', desc: '1인석 있음' },
-  ],
-  conv: [
-    { name: '제로 음료', price: '2,000원', desc: '칼로리 걱정 없이' },
-    { name: '단백질 바', price: '2,500원', desc: '운동 끝나고 하나' },
-    { name: '랜덤 키링', price: '4,000원', desc: '뭐가 나올지 몰라' },
-  ],
+  conv: {
+    drinks: [
+      { name: '제로 음료', price: '2,000원', desc: '칼로리 걱정 없이' },
+      { name: '단백질 쉐이크', price: '3,000원', desc: '운동 끝나고 하나' },
+    ],
+    snacks: [
+      { name: '단백질 바', price: '2,500원', desc: '간식도 건강하게' },
+      { name: '랜덤 키링', price: '4,000원', desc: '뭐가 나올지 몰라' },
+      { name: '편의점 디저트', price: '3,800원', desc: '신상 나오면 품절' },
+    ],
+  },
   cosmetics: [
-    { name: '선 스틱', desc: '덧바르기 편한 자외선 차단' },
-    { name: '남녀공용 스킨', desc: '가볍게 한 통으로' },
-    { name: '컬러 립밤', desc: '촉촉하게 살짝 물들이기' },
+    { name: '선 스틱', price: '16,000원', desc: '덧바르기 편한 자외선 차단' },
+    { name: '남녀공용 스킨', price: '19,000원', desc: '가볍게 한 통으로' },
+    { name: '컬러 립밤', price: '9,000원', desc: '촉촉하게 살짝 물들이기' },
   ],
   bgm: {
     bpm: 122,
