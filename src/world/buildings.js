@@ -115,7 +115,7 @@ function rng(seed) {
 
 /**
  * spec: { w, floors, kind, base, windows: 'band'|'punched', projecting, rooftop: 'tank'|'billboard'|'none', awning }
- * look: { sign: {text, sub, bg, fg, style}, uppers: [], glow, acRate, posters: () => poster, seed }
+ * look: { sign: {text, sub, bg, fg, style}, uppers: [], glow, acRate, windowPosters: [], seed }
  */
 export function buildShopBuilding(spec, look) {
   const g = new THREE.Group();
@@ -180,6 +180,12 @@ export function buildShopBuilding(spec, look) {
     );
   add(mesh(new THREE.BoxGeometry(gw, 0.08, 0.08), frameAlu, 0, 3.1, front + 0.62, false));
   add(mesh(new THREE.BoxGeometry(gw, 0.1, 0.1), frameAlu, 0, 0.05, front + 0.62, false));
+  // 진열창 안쪽 포스터 (가게에 어울리는 것만, 1~2장)
+  (look.windowPosters || [])
+    .slice(0, 2)
+    .forEach((p, k) =>
+      addPoster(g, p, (k ? 1 : -1) * (gw / 2 - 0.75), 1.45, front + 0.63, Math.PI, 0.7, 1.0),
+    );
   // 셔터함
   add(mesh(new THREE.BoxGeometry(gw, 0.3, 0.4), metalGray, 0, 3.33, front + 0.45));
 
@@ -343,18 +349,6 @@ export function buildShopBuilding(spec, look) {
         ),
       ),
     );
-  } else if (floors > 3 && r() < 0.6) {
-    // 세로 현수막 포스터
-    addPoster(
-      g,
-      look.posters(),
-      (r() < 0.5 ? -1 : 1) * (w / 2 - 1.1),
-      GROUND_H + upH / 2,
-      front - 0.06,
-      Math.PI,
-      1.5,
-      Math.min(upH - 1.2, 6),
-    );
   }
 
   // 옥상
@@ -376,12 +370,9 @@ export function buildShopBuilding(spec, look) {
     );
     add(mesh(new THREE.BoxGeometry(2.6, 0.3, 2.6), metalGray, w * 0.2, roofY + 0.15, 2));
   } else if (spec.rooftop === 'billboard') {
-    const bw = Math.min(w - 1, 7);
-    [-bw / 2 + 0.4, bw / 2 - 0.4].forEach((x) =>
-      add(mesh(new THREE.BoxGeometry(0.15, 3.2, 0.15), metalGray, x, roofY + 1.6, front + 1.2)),
-    );
-    add(mesh(new THREE.BoxGeometry(bw + 0.2, 3.3, 0.15), frameDark, 0, roofY + 3.2, front + 1.25));
-    addPoster(g, look.posters(), 0, roofY + 3.2, front + 1.16, Math.PI, bw, 3.1);
+    // 옥상 창고 + 실외기 (거리 광고판 없음)
+    add(mesh(new THREE.BoxGeometry(2.4, 2.2, 2), mat(0xcfcac0), -w * 0.2, roofY + 1.1, 2.5));
+    add(mesh(new THREE.BoxGeometry(0.9, 0.7, 0.6), acMat, w * 0.25, roofY + 0.35, 1));
   }
   // 안테나
   if (r() < 0.5)
@@ -399,28 +390,38 @@ export function buildShopBuilding(spec, look) {
   return { group: g, body, glass, height: H };
 }
 
-/** 가게 앞 입간판 (A형) */
-export function aFrameSign(text, bg, fg) {
+/** 가게 앞 입간판 (A형): 위에 가게 이름, 아래에 홍보 문구 */
+export function aFrameSign(title, line, bg, fg) {
   const g = new THREE.Group();
-  const t = texCanvas(128, 192, (c, w, h) => {
-    c.fillStyle = bg;
+  const t = texCanvas(160, 240, (c, w, h) => {
+    c.fillStyle = '#fbfaf6';
     c.fillRect(0, 0, w, h);
-    c.fillStyle = fg;
+    c.fillStyle = bg === '#ffffff' ? fg : bg;
+    c.fillRect(0, 0, w, 64);
+    c.fillStyle = bg === '#ffffff' ? '#ffffff' : fg;
     c.textAlign = 'center';
-    c.font = '34px "Do Hyeon", sans-serif';
-    const chars = text.slice(0, 6);
-    c.fillText(chars.slice(0, 3), w / 2, 70);
-    c.fillText(chars.slice(3), w / 2, 115);
-    c.font = '22px "Do Hyeon", sans-serif';
-    c.fillText('OPEN', w / 2, 165);
+    let size = 34;
+    c.font = `${size}px "Do Hyeon", sans-serif`;
+    while (c.measureText(title).width > w - 16 && size > 14)
+      c.font = `${(size -= 2)}px "Do Hyeon", sans-serif`;
+    c.fillText(title, w / 2, 44);
+    c.fillStyle = '#26271f';
+    const words = line.split(' ');
+    const mid = Math.ceil(words.length / 2);
+    const lines = line.length > 7 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [line];
+    size = 34;
+    c.font = `${size}px "Do Hyeon", sans-serif`;
+    while (lines.some((l) => c.measureText(l).width > w - 16) && size > 14)
+      c.font = `${(size -= 2)}px "Do Hyeon", sans-serif`;
+    lines.forEach((l, i) => c.fillText(l, w / 2, 130 + i * 44 - (lines.length - 1) * 18));
   });
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 });
   [-1, 1].forEach((s) => {
     const p = mesh(
-      new THREE.BoxGeometry(0.55, 0.85, 0.03),
+      new THREE.BoxGeometry(0.6, 0.9, 0.03),
       [frameDark, frameDark, frameDark, frameDark, m, m],
       0,
-      0.42,
+      0.45,
       s * 0.14,
     );
     p.rotation.x = s * 0.18;

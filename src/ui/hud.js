@@ -1,7 +1,6 @@
 import { $, esc } from '../core/utils.js';
 import { S } from '../core/state.js';
 import { YEARS, YEAR_LIST } from '../data/years/index.js';
-import { SHOPS } from '../data/shops.js';
 
 export function toast(text, ms = 3200) {
   const box = $('#toast');
@@ -24,10 +23,9 @@ export function renderMuteIcon() {
   $('#btnMute').setAttribute('aria-label', S.muted ? '배경음악 켜기' : '배경음악 끄기');
 }
 
-/** 좌상단 장소 표시와 뒤로가기 버튼 의미 (거리: 처음 화면 / 가게: 거리로 나가기) */
+/** 좌상단 뒤로가기 버튼 의미 (거리: 처음 화면 / 가게: 거리로 나가기) */
 export function renderPlace() {
   const inShop = !!S.place;
-  $('#place').textContent = inShop ? SHOPS[S.place].name : '대전 은행동';
   $('#btnBack').setAttribute('aria-label', inShop ? '거리로 나가기' : '캐릭터 다시 만들기');
   $('#btnBack').title = inShop ? '거리로 나가기' : '처음 화면';
 }

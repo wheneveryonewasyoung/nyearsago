@@ -1,5 +1,5 @@
 import { rnd, esc } from '../core/utils.js';
-import { SHOPS } from '../data/shops.js';
+import { shopName, wallColors } from '../core/shop.js';
 import { npcs, say, player } from '../actors/actors.js';
 import { menu, addItem, playerSay, later } from '../ui/menus.js';
 import { openModal, closeModal, setModalBody, modal } from '../ui/modal.js';
@@ -32,7 +32,7 @@ export const popup = {
       kit.box(0.08, 0.9, 0.08, 0xc0b4e0, -4.6 + i * 0.9, 0.45, 1.4, { block: false });
     ctx.staff(4.2, 1.6, { top: 'varsity', bottom: 'slacks', head: 'cap', face: 'none', ear: 'none' });
     ctx.customers(3);
-    ctx.wallPosters(3, -4.5, 4.5, 2.4);
+    ctx.wallPosters(3, -4.5, 4.5, 2.1);
     ctx.hotspot({
       id: 'queue',
       x: 3.4,
@@ -67,7 +67,7 @@ export const popup = {
             { name: '팝업 에코백', price: '25,000원' },
           ],
           btn: '사기',
-          onPick: (r) => addItem(r.name, SHOPS.popup.name),
+          onPick: (r) => addItem(r.name, shopName('popup')),
         });
       },
     });
@@ -87,7 +87,7 @@ function takePhotos() {
   let n = 3;
   openModal(
     '네컷 촬영',
-    `${SHOPS.photobooth.name} · 2026년`,
+    `${shopName('photobooth')} · 2026년`,
     `<div class="pump"><div class="grade">${n}</div><p class="note">포즈 준비!</p></div>`,
     { kind: 'photo' },
   );
@@ -106,13 +106,13 @@ function takePhotos() {
       '.' +
       String(new Date().getDate()).padStart(2, '0');
     setModalBody(
-      `<div class="strip">${shots.map((s) => `<img src="${s}" alt="네컷 사진">`).join('')}<span>${esc(SHOPS.photobooth.name)} · ${date}</span></div>
+      `<div class="strip">${shots.map((s) => `<img src="${s}" alt="네컷 사진">`).join('')}<span>${esc(shopName('photobooth'))} · ${date}</span></div>
        <div class="rows"><button class="act wide" data-save>인벤토리에 저장</button></div>`,
     );
     modal.onClick = (b) => {
       if (b.dataset.save == null) return;
       closeModal();
-      addItem(`네컷 사진 (${date})`, SHOPS.photobooth.name);
+      addItem(`네컷 사진 (${date})`, shopName('photobooth'));
     };
   }, 700);
 }
@@ -124,7 +124,7 @@ export const photobooth = {
   chatter: () => ['머리띠 뭐 쓸래?', '한 번 더 찍자', '프레임 이거 예쁘다'],
   build(ctx) {
     const { kit } = ctx;
-    kit.wallSign(SHOPS.photobooth.name, '#ffc8dd', '#2b2b2f', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('photobooth'), ...wallColors('photobooth', '#ffc8dd', '#2b2b2f'), 0, 3.4, 4, 0.7);
     const b1 = kit.booth(-3, kit.backZ + 1, 0xffc8dd);
     kit.booth(0, kit.backZ + 1, 0xd6f0ff);
     kit.booth(3, kit.backZ + 1, 0xfff4c2);
@@ -192,7 +192,7 @@ export const icecream = {
           btn: '담기',
           note: '무인 할인점이라 가격이 착해요.',
           onPick: (r) => {
-            addItem(r.name, SHOPS.icecream.name);
+            addItem(r.name, shopName('icecream'));
             playerSay('키오스크에서 결제해야지');
           },
         }),
@@ -230,7 +230,7 @@ export const cardshop = {
   chatter: () => ['팩 하나만 더 깔까', '시크릿 나오면 대박인데', '대전 한 판 할래?'],
   build(ctx) {
     const { kit } = ctx;
-    kit.wallSign(SHOPS.cardshop.name, '#ffd23f', '#1d1d1f', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('cardshop'), ...wallColors('cardshop', '#ffd23f', '#1d1d1f'), 0, 3.4, 4, 0.7);
     const caseM = kit.counter(-2.2, kit.backZ + 1.2, 4, { color: 0x1d1d1f, top: 0xbfe3f5, register: false });
     kit.counter(3.2, kit.backZ + 1.2, 2.4, { color: 0x1d1d1f, top: 0xbfe3f5 });
     ctx.staff(3.2, kit.backZ + 0.5);
@@ -250,7 +250,7 @@ export const cardshop = {
         const pulls = Array.from({ length: 3 }, () => ({ name: rnd(CARDS), r: roll() }));
         openModal(
           '팩 개봉!',
-          `${SHOPS.cardshop.name} · 2026년`,
+          `${shopName('cardshop')} · 2026년`,
           `<div class="cards">${pulls.map((c) => `<div class="card r-${esc(c.r)}"><b>${esc(c.name)}</b><span>${esc(c.r)}</span></div>`).join('')}</div>
            <div class="rows"><button class="act wide" data-keep>카드 바인더에 넣기</button></div>`,
           {
@@ -258,7 +258,7 @@ export const cardshop = {
             onClick: (b) => {
               if (b.dataset.keep == null) return;
               closeModal();
-              pulls.forEach((c) => addItem(`카드: ${c.name} (${c.r})`, SHOPS.cardshop.name));
+              pulls.forEach((c) => addItem(`카드: ${c.name} (${c.r})`, shopName('cardshop')));
             },
           },
         );

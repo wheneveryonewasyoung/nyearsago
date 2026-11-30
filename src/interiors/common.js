@@ -1,6 +1,6 @@
 import { S } from '../core/state.js';
+import { shopName, wallColors } from '../core/shop.js';
 import { rnd } from '../core/utils.js';
-import { SHOPS } from '../data/shops.js';
 import { npcs, nearestNPC, say } from '../actors/actors.js';
 import { menu, notice, addItem, equip, playerSay, later } from '../ui/menus.js';
 import { toast } from '../ui/hud.js';
@@ -23,11 +23,11 @@ const staffSay = (text) => {
 function buy(shopKey, title, rows) {
   menu({
     title,
-    sub: `${SHOPS[shopKey].name} · ${S.year}년`,
+    sub: `${shopName(shopKey)} · ${S.year}년`,
     rows,
     btn: '사기',
     onPick: (r) => {
-      addItem(r.name, SHOPS[shopKey].name);
+      addItem(r.name, shopName(shopKey));
       if (r.equip) {
         equip(r.equip);
         toast(`${r.name}을(를) 바로 착용했어요`);
@@ -45,14 +45,14 @@ export const conv = {
   chatter: () => ['1+1 뭐 있지?', '삼각김밥 데워 주세요', '봉투 필요하세요?'],
   build(ctx) {
     const { kit, Y, d } = ctx;
-    kit.wallSign(SHOPS.conv.name, '#2f9e5e', '#ffffff', 2.8, 3.4, 4, 0.7);
+    kit.wallSign(shopName('conv'), ...wallColors('conv', '#2f9e5e', '#ffffff'), 2.8, 3.4, 4, 0.7);
     const fr = kit.fridge(-3, kit.backZ + 0.5, 4.6);
     const sh = kit.shelf(-1.6, -0.5, 3.2);
     kit.shelf(2.2, -0.5, 2.6, { goods: [0xff8a5b, 0xffd23f, 0x7ac7e3] });
     kit.counter(3.6, 2, 2.6);
     ctx.staff(3.6, 1.25);
     ctx.customers(2);
-    ctx.wallPosters(2, 1.5, 4.8);
+    ctx.wallPosters(2, 1.5, 4.8, 2.1);
     ctx.sidePosters(1, [-1.5, 1]);
     ctx.hotspot({
       id: 'drinks',
@@ -91,7 +91,7 @@ export const cloth = {
   chatter: () => ['이거 요즘 제일 잘 나가요', '입어보셔도 돼요~', '사이즈 있어요?'],
   build(ctx) {
     const { kit, Y } = ctx;
-    kit.wallSign(SHOPS.cloth.name, '#2b2b2b', '#f3ede4', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('cloth'), ...wallColors('cloth', '#2b2b2b', '#f3ede4'), 0, 3.4, 4, 0.7);
     // 그 해 유행 마네킹 3개
     Y.npcLooks.slice(0, 3).forEach((lk, i) => ctx.mannequin(lk, -2 + i * 2, kit.backZ + 1));
     kit.rack(-4.6, -0.6, 2.4, [0x1f2022, 0xc9b38f, 0x8aa3b8, 0x7a2430]);
@@ -150,7 +150,7 @@ export const karaoke = {
   chatter: () => ['다음 곡 예약했어?', '탬버린 줘봐', '점수 잘 나오면 서비스 시간 준대'],
   build(ctx) {
     const { kit, Y, w } = ctx;
-    const tv = kit.screen(0, 2.2, kit.backZ + 0.05, 4.2, 2.3, [SHOPS.karaoke.name, '곡을 골라주세요'], {
+    const tv = kit.screen(0, 2.2, kit.backZ + 0.05, 4.2, 2.3, [shopName('karaoke'), '곡을 골라주세요'], {
       bg: '#1a1033',
       fg: '#ffe066',
     });
@@ -218,7 +218,7 @@ export const cos = {
   chatter: () => ['이거 테스터 써보세요~', '신상 들어왔어요', '1+1 행사 중이에요'],
   build(ctx) {
     const { kit, Y, d } = ctx;
-    kit.wallSign(SHOPS.cos.name, '#e58aa4', '#ffffff', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('cos'), ...wallColors('cos', '#e58aa4', '#ffffff'), 0, 3.4, 4, 0.7);
     kit.shelf(-3.6, kit.backZ + 0.45, 3.2, {
       color: 0xffffff,
       goods: [0xffc8dd, 0xffe3a3, 0xc8e7ff, 0xf7a1b5, 0xe8e0ff],
@@ -234,7 +234,7 @@ export const cos = {
     kit.counter(3.8, 2.2, 2.2, { color: 0xffffff, top: 0xf7a1b5 });
     ctx.staff(3.8, 1.5);
     ctx.customers(2);
-    ctx.wallPosters(1, 0, 0, 2.5);
+    ctx.wallPosters(1, 0, 0, 2.05);
     ctx.sidePosters(-1, [-1, 1.5]);
     ctx.hotspot({
       id: 'tester',
@@ -314,7 +314,7 @@ export const school = {
       act: () =>
         notice(
           '칠판',
-          `${Y.year}년 ${SHOPS.school.name}`,
+          `${Y.year}년 ${shopName('school')}`,
           `<div class="board"><b>${esc(Y.school.title)}</b>${Y.school.lines.map(esc).join('<br>')}</div>`,
         ),
     });

@@ -5,7 +5,26 @@ import { ITEMS, getItem } from '../src/data/items.js';
 import { SHOPS, COMMON_SHOPS } from '../src/data/shops.js';
 
 const PROPS = ['hotteok', 'distancing', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
-const REQUIRED = ['year', 'song', 'chart', 'scene', 'led', 'signs', 'shops', 'busAd', 'posters', 'chatter', 'greet', 'names', 'npcLooks', 'school', 'conv', 'cosmetics', 'bgm'];
+const REQUIRED = [
+  'year',
+  'song',
+  'chart',
+  'scene',
+  'led',
+  'signs',
+  'shops',
+  'storefronts',
+  'fillers',
+  'posters',
+  'chatter',
+  'greet',
+  'names',
+  'npcLooks',
+  'school',
+  'conv',
+  'cosmetics',
+  'bgm',
+];
 const errors = [];
 const err = (y, m) => errors.push(`[${y}] ${m}`);
 
@@ -19,14 +38,23 @@ for (const y of YEAR_LIST) {
     if (!SHOPS[k]) err(y, `shops: data/shops.js에 없는 가게 ${k}`);
     if (COMMON_SHOPS.includes(k)) err(y, `shops: ${k}는 공통 가게라 넣지 않아도 됨`);
   }
+  for (const k of [...COMMON_SHOPS, ...(Y.shops || [])])
+    if (!Y.storefronts?.[k]?.name) err(y, `storefronts.${k}: 간판 이름(name) 필요`);
+  if ((Y.fillers || []).length !== 4 || Y.fillers.some((f) => !f.name || !f.bg || !f.fg))
+    err(y, 'fillers는 { name, bg, fg } 4개');
+  for (const [k, v] of Object.entries(Y.storefronts || {}))
+    if (v.style && !['panel', 'flat', 'channel'].includes(v.style)) err(y, `storefronts.${k}.style 오류`);
   for (const k of ['drinks', 'snacks']) if (!Array.isArray(Y.conv?.[k])) err(y, `conv.${k} 배열 필요`);
   for (const lk of Y.npcLooks || [])
-    for (const slot of Object.keys(ITEMS)) if (!getItem(slot, lk[slot])) err(y, `npcLooks: 없는 아이템 ${slot}:${lk[slot]}`);
+    for (const slot of Object.keys(ITEMS))
+      if (!getItem(slot, lk[slot])) err(y, `npcLooks: 없는 아이템 ${slot}:${lk[slot]}`);
   for (const c of [...(Y.conv?.drinks || []), ...(Y.conv?.snacks || [])])
-    for (const [slot, id] of Object.entries(c.equip || {})) if (!getItem(slot, id)) err(y, `conv.equip: 없는 아이템 ${slot}:${id}`);
+    for (const [slot, id] of Object.entries(c.equip || {}))
+      if (!getItem(slot, id)) err(y, `conv.equip: 없는 아이템 ${slot}:${id}`);
   for (const p of Y.props || []) if (!PROPS.includes(p)) err(y, `props: 없는 소품 ${p}`);
   const b = Y.bgm || {};
-  for (const k of ['lead', 'bass']) if (!Array.isArray(b[k]) || b[k].length !== 16) err(y, `bgm.${k}는 16칸이어야 함`);
+  for (const k of ['lead', 'bass'])
+    if (!Array.isArray(b[k]) || b[k].length !== 16) err(y, `bgm.${k}는 16칸이어야 함`);
   if (b.pad && b.pad.length !== 2) err(y, 'bgm.pad는 2개 코드');
   if (!Y.signs?.length) err(y, 'signs 비어 있음');
 }

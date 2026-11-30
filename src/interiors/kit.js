@@ -94,6 +94,15 @@ export function makeKit(g, colliders, { w, d }) {
       const t = texCanvas(512, 96, (c) => {
         c.fillStyle = bg;
         c.fillRect(0, 0, 512, 96);
+        // 밝은 배경 간판은 흰 벽과 섞이지 않게 테두리
+        let hx = String(bg).replace('#', '');
+        if (hx.length === 3) hx = [...hx].map((ch) => ch + ch).join('');
+        const lum = parseInt(hx.slice(0, 6), 16) || 0;
+        if (((lum >> 16) & 255) + ((lum >> 8) & 255) + (lum & 255) > 600) {
+          c.strokeStyle = 'rgba(0,0,0,0.18)';
+          c.lineWidth = 6;
+          c.strokeRect(3, 3, 506, 90);
+        }
         c.fillStyle = fg;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
@@ -102,7 +111,12 @@ export function makeKit(g, colliders, { w, d }) {
         while (c.measureText(text).width > 480 && s > 20) c.font = `${(s -= 3)}px ${SIGN_FONT}`;
         c.fillText(text, 256, 52);
       });
-      const m = add(new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: t })));
+      const m = add(
+        new THREE.Mesh(
+          new THREE.PlaneGeometry(sw, sh),
+          new THREE.MeshBasicMaterial({ map: t, toneMapped: false, fog: false }),
+        ),
+      );
       m.position.set(x, y, backZ + 0.02);
       return m;
     },

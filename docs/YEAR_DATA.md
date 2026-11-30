@@ -13,26 +13,36 @@
 
 ## 필드
 
-| 필드 | 형식 | 설명 |
-| --- | --- | --- |
-| `song` | `{ title, artist, note }` | 그 해 대표곡. `note`에 근거(예: 가온 연간 1위) |
-| `chart` | `[[곡, 가수], ...]` | 뮤직 앱 차트 5곡 |
-| `scene` | `{ sky, sun, sunIntensity, hemi, sunPos, glow }` | 하늘색 · 햇빛 색/세기 · 주변광 · 해 방향 · 야간 조명(0~1) |
-| `led` | `{ text, from, to }` | 아케이드 LED 천장 문구와 그라데이션 |
-| `signs` | `[[배경, 글자], ...]` | 간판 색 팔레트 (그 시절 간판 느낌) |
-| `shops` | `string[4]` | 그 해에만 있는 가게 4곳의 key (`data/shops.js`, 실내는 `src/interiors/`) |
-| `props` | `string[]` | 거리 소품 이름 — `src/world/props.js`에 정의된 것 |
-| `busAd` | `string` | 버스 정류장 광고 문구 |
-| `posters` | `[{ title, sub, tag, bg, fg }]` | 거리·가게 포스터 (4개 이상). 글자 디자인만, 실존 인물 사진 금지 |
-| `required` | `{ face: { label, message[] } }` | (선택) 이 해에 꼭 착용해야 하는 슬롯 (예: 2020 마스크) |
-| `chatter` | `string[]` | 거리 NPC 혼잣말/대화 |
-| `greet` | `string[]` | 인사(H) 받았을 때 대답 |
-| `names` | `string[]` | NPC 이름 (그 시절 흔한 이름) |
-| `npcLooks` | `look(상의, 하의, 모자, 마스크, 이어폰)[]` | NPC 옷차림. 앞의 3개는 옷가게 마네킹에도 쓰임 |
-| `school` | `{ title, lines[], attend }` | 학교 칠판 공지와 '내 자리' 대사 |
-| `conv` | `{ drinks: [], snacks: [] }` | 편의점 상품 `{ name, price, desc, equip? }`. `equip: { face: 'mask' }`면 사자마자 착용 |
-| `cosmetics` | `[{ name, price, desc }]` | 화장품 가게 상품 |
-| `bgm` | 아래 참고 | 오리지널 합성 BGM 패턴 |
+| 필드          | 형식                                                        | 설명                                                                                                                           |
+| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `song`        | `{ title, artist, note }`                                   | 그 해 대표곡. `note`에 근거(예: 가온 연간 1위)                                                                                 |
+| `chart`       | `[[곡, 가수], ...]`                                         | 뮤직 앱 차트 5곡                                                                                                               |
+| `scene`       | `{ sky, sun, sunIntensity, hemi, sunPos, glow }`            | 하늘색 · 햇빛 색/세기 · 주변광 · 해 방향 · 야간 조명(0~1)                                                                      |
+| `led`         | `{ text, from, to }`                                        | 아케이드 LED 천장 문구와 그라데이션                                                                                            |
+| `signs`       | `[[배경, 글자], ...]`                                       | 간판 색 팔레트 (그 시절 간판 느낌)                                                                                             |
+| `shops`       | `string[4]`                                                 | 그 해에만 있는 가게 4곳의 key (`data/shops.js`, 실내는 `src/interiors/`)                                                       |
+| `props`       | `string[]`                                                  | 거리 소품 이름 — `src/world/props.js`에 정의된 것                                                                              |
+| `posters`     | `[{ title, sub, tag, bg, fg }]`                             | 음악 포스터 (4개 이상) — **노래방·음반 매장 안팎에만** 붙음. 글자 디자인만, 실존 인물 사진 금지. 거리에는 포스터를 붙이지 않음 |
+| `storefronts` | `{ [가게 key]: { name, sub?, bg?, fg?, style?, aframe? } }` | 그 해 간판. 공통 4곳(`conv` `cloth` `karaoke` `cos`) + `shops` 4곳 전부 `name` 필수. 실내 벽 간판·메뉴 제목도 이 이름을 씀     |
+| `fillers`     | `[{ name, sub?, bg, fg, style?, aframe? }] × 4`             | 입장 불가 모퉁이 가게 4곳(F0~F3) 간판                                                                                          |
+| `required`    | `{ face: { label, message[] } }`                            | (선택) 이 해에 꼭 착용해야 하는 슬롯 (예: 2020 마스크)                                                                         |
+| `chatter`     | `string[]`                                                  | 거리 NPC 혼잣말/대화                                                                                                           |
+| `greet`       | `string[]`                                                  | 인사(H) 받았을 때 대답                                                                                                         |
+| `names`       | `string[]`                                                  | NPC 이름 (그 시절 흔한 이름)                                                                                                   |
+| `npcLooks`    | `look(상의, 하의, 모자, 마스크, 이어폰)[]`                  | NPC 옷차림. 앞의 3개는 옷가게 마네킹에도 쓰임                                                                                  |
+| `school`      | `{ title, lines[], attend }`                                | 학교 칠판 공지와 '내 자리' 대사                                                                                                |
+| `conv`        | `{ drinks: [], snacks: [] }`                                | 편의점 상품 `{ name, price, desc, equip? }`. `equip: { face: 'mask' }`면 사자마자 착용                                         |
+| `cosmetics`   | `[{ name, price, desc }]`                                   | 화장품 가게 상품                                                                                                               |
+| `bgm`         | 아래 참고                                                   | 오리지널 합성 BGM 패턴                                                                                                         |
+
+### 간판(storefronts / fillers) 규칙
+
+- **브랜드명은 실존 브랜드를 한 글자 정도 비튼 패러디**로 씁니다 (올리브영 → 오리브영, 엽떡 → 업떡). 실제 상호·로고 그대로 금지.
+- `bg`/`fg`는 원 브랜드의 대표 색에 가깝게. `style`: `'panel'`(기본 판 간판) · `'flat'`(얇은 판) · `'channel'`(어두운 판 위 채널 글자, `bg`가 글자색이 됨).
+- **고증**: 그 해 그 거리에 실제로 있었던 브랜드만. 국내 첫 매장 시기를 PR에 출처로 남깁니다 (예: 무신사 스탠다드 오프라인 1호점 2021년 → 2026에만).
+- `aframe`: 문구가 있으면 가게 앞에 입간판이 섭니다. 연도당 최대 6개만 세워지니 과하지 않게.
+
+가게 안 포스터는 `src/data/shopPosters.js`가 가게 종류별로 정합니다(편의점 1+1, 옷가게 시즌 세일, 화장품은 `cosmetics` 상품 등).
 
 ### bgm
 

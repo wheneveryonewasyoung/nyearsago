@@ -1,6 +1,6 @@
 import { esc, hex } from '../core/utils.js';
+import { shopName, wallColors } from '../core/shop.js';
 import { S } from '../core/state.js';
-import { SHOPS } from '../data/shops.js';
 import { ITEMS, SLOTS, isInEra } from '../data/items.js';
 import { player, rebuildActor, say } from '../actors/actors.js';
 import { fitInfo } from '../systems/fit.js';
@@ -34,5 +34,5 @@ export function openWardrobe(tab = S.wardTab) {
   if (isModalOpen() && modal.kind === 'wardrobe') {
     setModalBody(html);
     modal.onClick = onClick;
-  } else openModal(SHOPS.cloth.name, `${S.year}년 · 탈의실`, html, { kind: 'wardrobe', onClick });
+  } else openModal(shopName('cloth'), `${S.year}년 · 탈의실`, html, { kind: 'wardrobe', onClick });
 }

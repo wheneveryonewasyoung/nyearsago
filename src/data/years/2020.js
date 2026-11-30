@@ -1,6 +1,6 @@
 import { look } from '../items.js';
 
-/** 2020년 은행동 — 코로나19 시기. 필드 설명은 docs/YEAR_DATA.md 참고 */
+/** 2020년 거리 — 코로나19 시기. 필드 설명은 docs/YEAR_DATA.md 참고 */
 export default {
   year: 2020,
   song: { title: '아무노래', artist: '지코', note: '2020 가온 연간 디지털·다운로드·스트리밍 1위' },
@@ -31,7 +31,23 @@ export default {
     ['#3e5c76', '#fff'],
   ],
   signStyle: ['flat', 'panel', 'flat', 'flat'],
-  fillers: ['임대 문의', '네일숍', '안경점', '코인노래방'],
+  /** 거리 간판 (패러디). 2020: 로드숍이 줄고 H&B·저가 커피·마라탕·흑당 열풍 */
+  storefronts: {
+    conv: { name: 'QU', bg: '#ffffff', fg: '#6c2c91', style: 'panel', aframe: '마스크 입고' },
+    cloth: { name: 'TOPTEM', bg: '#ffffff', fg: '#d6202a', style: 'flat', aframe: '시즌 오프 세일' },
+    karaoke: { name: '코인노래연습장', bg: '#222222', fg: '#ff5fa2', style: 'flat', aframe: '1곡 500원' },
+    cos: { name: '오리브영', bg: '#ffffff', fg: '#8cbf26', style: 'panel', aframe: '올영세일' },
+    pharmacy: { name: '하나약국', bg: '#2f9e5e', fg: '#ffffff', style: 'flat', aframe: '공적 마스크 판매' },
+    bubbletea: { name: '타이거슈거', bg: '#1a1a1a', fg: '#e8c28a', style: 'panel', aframe: '흑당 버블티' },
+    malatang: { name: '탕화쿵후', bg: '#c8102e', fg: '#ffd23f', style: 'panel' },
+    mealkit: { name: '집밥키트24', bg: '#ff8a5b', fg: '#ffffff', style: 'flat' },
+  },
+  fillers: [
+    { name: '업떡', bg: '#d71920', fg: '#ffffff', aframe: '배달 가능' },
+    { name: '메가카피', bg: '#ffd400', fg: '#3b2a1a', aframe: '아메리카노 1,500' },
+    { name: '다이쏘', bg: '#e60012', fg: '#ffffff' },
+    { name: '공챠', bg: '#8c1d2b', fg: '#ffffff' },
+  ],
   uppers: [
     '임대 문의',
     '필라테스',
@@ -46,7 +62,6 @@ export default {
   ],
   shops: ['pharmacy', 'bubbletea', 'malatang', 'mealkit'],
   props: ['distancing'],
-  busAd: '집콕 챌린지 응원해요',
   /** 이 연도에 반드시 착용해야 하는 슬롯 (없으면 수군거림) */
   required: {
     face: {
@@ -61,7 +76,6 @@ export default {
     { title: '다시 여기 바닷가', sub: '싹쓰리', tag: 'SUMMER', bg: '#4fc3f7', fg: '#08304a' },
     { title: 'How You Like That', sub: '블랙핑크', tag: 'COMEBACK', bg: '#111111', fg: '#ff8fb1' },
     { title: '내일은 미스터트롯', sub: 'TV조선 예능', tag: '트로트', bg: '#ffd23f', fg: '#7a1f1f' },
-    { title: '마스크 착용 필수', sub: '손 씻기 · 거리두기', tag: '안내', bg: '#2f7fd0', fg: '#ffffff' },
   ],
   chatter: [
     '손 소독하고 들어가자',

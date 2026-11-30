@@ -13,6 +13,7 @@ import { toast, updateNowPlaying, renderMuteIcon, renderYearSegs, renderPlace } 
 import { closeModal, isModalOpen } from './ui/modal.js';
 import { toggleInventory, closeInventory, isInventoryOpen } from './ui/inventory.js';
 import { initIntro, refreshIntro, resetOutfit } from './ui/intro.js';
+import { withLoading } from './ui/loading.js';
 
 /* ---------- 튜닝 값 ---------- */
 const CAM_DEFAULT = { theta: Math.PI / 2, phi: 1.36, dist: 12 };
@@ -52,19 +53,11 @@ export function setYear(y, instant = false) {
   };
   if (instant) return apply();
 
-  const f = $('#fade');
-  f.textContent = y + '년 은행동';
-  f.classList.add('on');
-  setTimeout(() => {
+  withLoading(() => {
     apply();
     if (S.started) BGM.play(y);
-    setTimeout(() => {
-      f.classList.remove('on');
-      if (!S.started) return;
-      toast(`${y}년 은행동에 도착했어요`);
-      if (fitInfo().pct < 100) setTimeout(() => toast(MISMATCH_TIP), 1600);
-    }, 350);
-  }, 460);
+    if (S.started && fitInfo().pct < 100) setTimeout(() => toast(MISMATCH_TIP), 1400);
+  });
 }
 
 /* ---------- 입장/처음 화면 ---------- */
@@ -89,7 +82,7 @@ function startGame() {
   renderPlace();
   setTimeout(() => ($('#hint').style.opacity = 0), 9000);
   setTimeout(() => {
-    toast(`${S.year}년 은행동에 오신 걸 환영해요, ${S.nick}님`);
+    toast(`어서 오세요, ${S.nick}님`);
     if (fitInfo().pct < 100) setTimeout(() => toast(MISMATCH_TIP), 1800);
   }, 300);
 }

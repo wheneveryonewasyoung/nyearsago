@@ -1,8 +1,10 @@
 import { THREE, scene, setLights, disposeTree } from '../core/engine.js';
-import { $, rnd } from '../core/utils.js';
+import { rnd } from '../core/utils.js';
 import { S } from '../core/state.js';
 import { YEARS } from '../data/years/index.js';
-import { SHOPS } from '../data/shops.js';
+import { shopPosters } from '../data/shopPosters.js';
+import { curShop } from '../core/shop.js';
+import { withLoading } from '../ui/loading.js';
 import { player, npcs, addNPC, clearNPCs, setActorVisible } from '../actors/actors.js';
 import { buildAvatar, HAIRS } from '../actors/avatar.js';
 import { makeKit } from '../interiors/kit.js';
@@ -37,15 +39,7 @@ let room = null;
 let stash = []; // 숨겨둔 거리 NPC
 let returnTo = null;
 
-function fade(text, mid) {
-  const f = $('#fade');
-  f.textContent = text;
-  f.classList.add('on');
-  setTimeout(() => {
-    mid();
-    setTimeout(() => f.classList.remove('on'), 250);
-  }, 380);
-}
+let hinted = false;
 
 /** 거리의 문(hotspot) 앞에서 호출. instant=true면 페이드 없이 */
 export function enterShop(key, door, instant = false) {
@@ -53,12 +47,12 @@ export function enterShop(key, door, instant = false) {
   if (!def) return toast('아직 준비 중인 가게예요');
   const go = () => build(key, def, door);
   if (instant) go();
-  else fade(SHOPS[key].name, go);
+  else withLoading(go);
 }
 
 function build(key, def, door) {
   const Y = YEARS[S.year];
-  const shop = SHOPS[key];
+  const shop = curShop(key);
   const { w, d } = def.size;
   closeModal();
   closeInventory();
@@ -76,8 +70,10 @@ function build(key, def, door) {
   const kit = makeKit(room, colliders, { w, d });
   const floor = kit.room(def.theme || {});
 
-  let pi = Math.floor(Math.random() * Y.posters.length);
-  const nextPoster = () => Y.posters[pi++ % Y.posters.length];
+  // 이 가게에 어울리는 포스터만 (없으면 안 붙임)
+  const posters = shopPosters(key, Y);
+  let pi = 0;
+  const nextPoster = () => posters[pi++ % posters.length];
 
   const ctx = {
     key,
@@ -125,7 +121,7 @@ function build(key, def, door) {
     },
     /** 포스터 1장 (rotY: 0 = 뒷벽, ±π/2 = 옆벽) */
     poster(x, y, z, rotY = 0, pw = 1.1, ph = 1.6) {
-      return addPoster(room, nextPoster(), x, y, z, rotY, pw, ph);
+      return posters.length ? addPoster(room, nextPoster(), x, y, z, rotY, pw, ph) : null;
     },
     /** 뒷벽 위쪽에 포스터 n장을 x0~x1 사이에 */
     wallPosters(n, x0 = -w / 2 + 1, x1 = w / 2 - 1, y = 2.6) {
@@ -194,7 +190,10 @@ function build(key, def, door) {
   player.group.rotation.y = Math.PI;
   S.place = key;
   renderPlace();
-  toast(`${shop.name}에 들어왔어요 · 바닥의 노란 원으로 가서 E`);
+  if (!hinted) {
+    hinted = true;
+    toast('바닥의 노란 원으로 가서 E');
+  }
 }
 
 /** 거리로 나가기. instant=true면 페이드 없이 (연도 전환 등) */
@@ -225,5 +224,5 @@ export function leaveShop(instant = false) {
     renderPlace();
   };
   if (instant) go();
-  else fade('대전 은행동', go);
+  else withLoading(go);
 }

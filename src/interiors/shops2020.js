@@ -1,5 +1,5 @@
 import { esc } from '../core/utils.js';
-import { SHOPS } from '../data/shops.js';
+import { shopName, wallColors } from '../core/shop.js';
 import { THREE, mesh } from '../core/engine.js';
 import { npcs, say } from '../actors/actors.js';
 import { menu, notice, addItem, equip, playerSay, later } from '../ui/menus.js';
@@ -63,7 +63,7 @@ export const pharmacy = {
       act: () =>
         notice(
           '공적 마스크 5부제',
-          `${SHOPS.pharmacy.name} · 2020년`,
+          `${shopName('pharmacy')} · 2020년`,
           `<div class="rows">${[
             ['월', '1 · 6'],
             ['화', '2 · 7'],
@@ -79,7 +79,7 @@ export const pharmacy = {
             .join('')}</div><p class="note">신분증을 보여주고 1인 2매까지 살 수 있었어요.</p>`,
           '2매 구매하고 바로 쓰기',
           () => {
-            addItem('공적 마스크 2매', SHOPS.pharmacy.name);
+            addItem('공적 마스크 2매', shopName('pharmacy'));
             equip({ face: 'mask' });
             staffSay('다음 분~ 간격 지켜주세요');
           },
@@ -109,7 +109,7 @@ export const pharmacy = {
             { name: '비타민', price: '12,000원' },
           ],
           btn: '사기',
-          onPick: (r) => addItem(r.name, SHOPS.pharmacy.name),
+          onPick: (r) => addItem(r.name, shopName('pharmacy')),
         }),
     });
   },
@@ -123,7 +123,7 @@ export const bubbletea = {
   chatter: () => ['흑당 버블티 줄 실화야?', '타피오카 추가요!', '당도 50%로요'],
   build(ctx) {
     const { kit, d } = ctx;
-    kit.wallSign(SHOPS.bubbletea.name, '#5a3a22', '#f3e9dc', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('bubbletea'), ...wallColors('bubbletea', '#5a3a22', '#f3e9dc'), 0, 3.4, 4, 0.7);
     const board = kit.screen(
       0,
       2.3,
@@ -158,7 +158,7 @@ export const bubbletea = {
           ],
           btn: '주문',
           onPick: (r) => {
-            addItem(`${r.name} (당도 50%)`, SHOPS.bubbletea.name);
+            addItem(`${r.name} (당도 50%)`, shopName('bubbletea'));
             staffSay('진동벨 울리면 와주세요~');
             later(() => toast('지잉- 음료가 나왔어요'), 2500);
           },
@@ -193,13 +193,13 @@ function malaBuilder() {
     else if (b.dataset.done != null) {
       if (!picked.size) return toast('재료를 하나 이상 담아주세요');
       closeModal();
-      addItem(`마라탕 (${picked.size}가지 · ${level}단계)`, SHOPS.malatang.name);
+      addItem(`마라탕 (${picked.size}가지 · ${level}단계)`, shopName('malatang'));
       playerSay(level >= 3 ? '헉… 입에서 불 나…' : '얼얼하다~');
       return;
     }
     document.getElementById('mBody').innerHTML = view();
   };
-  openModal('재료 담기', `${SHOPS.malatang.name} · 2020년`, view(), { kind: 'mala', onClick });
+  openModal('재료 담기', `${shopName('malatang')} · 2020년`, view(), { kind: 'mala', onClick });
 }
 
 export const malatang = {
@@ -209,7 +209,7 @@ export const malatang = {
   chatter: () => ['분모자 꼭 넣어', '몇 단계 먹어?', '꿔바로우도 시킬까'],
   build(ctx) {
     const { kit } = ctx;
-    kit.wallSign(SHOPS.malatang.name, '#c8102e', '#ffd23f', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('malatang'), ...wallColors('malatang', '#c8102e', '#ffd23f'), 0, 3.4, 4, 0.7);
     const fr = kit.fridge(-2.6, kit.backZ + 0.5, 4.4, { light: 0xffe3d6 });
     kit.counter(3.2, kit.backZ + 1.2, 2.4, { color: 0xc8102e, top: 0xffffff });
     ctx.staff(3.2, kit.backZ + 0.5);
@@ -270,7 +270,7 @@ export const mealkit = {
           ],
           btn: '담기',
           onPick: (r) => {
-            addItem(r.name, SHOPS.mealkit.name);
+            addItem(r.name, shopName('mealkit'));
             toast('키오스크에서 셀프 결제 완료');
           },
         }),

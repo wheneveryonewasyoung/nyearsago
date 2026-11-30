@@ -1,5 +1,5 @@
 /* VOICE: 따뜻하고 조용한 회상 — 산사 레퍼런스처럼 말수 적은 UI, 거리가 주인공
-   IDEA: 연도를 바꾸면 같은 은행동 거리의 간판·옷·노래·피드가 통째로 바뀌는 타임슬립 산책
+   IDEA: 연도를 바꾸면 같은 거리의 간판·옷·노래가 통째로 바뀌는 타임슬립 산책
    PICTURE: 3D 저폴리 거리 + 큰 머리 치비 아바타, 하늘색·안개·조명이 연도별로 달라짐
    COLOUR and TYPE: 반투명 흰 유리 알약 UI, 먹색 글씨, 간판은 Do Hyeon / 본문 Noto Sans KR
    LAYOUT: 좌상단 장소·연도 + 단축키(H·I), 우상단 음악, 하단 상호작용(E) */
@@ -884,4 +884,30 @@ kbd {
   #toast div {
     animation: none;
   }
+}
+
+/* ---------- 로딩 바 ---------- */
+#fade .load {
+  width: min(320px, 70vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  color: var(--mute);
+}
+#fade .track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(37, 38, 31, 0.12);
+  overflow: hidden;
+}
+#fade .track i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: var(--ink);
 }

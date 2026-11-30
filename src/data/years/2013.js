@@ -1,6 +1,6 @@
 import { look } from '../items.js';
 
-/** 2013년 은행동. 필드 설명은 docs/YEAR_DATA.md 참고 */
+/** 2013년 거리. 필드 설명은 docs/YEAR_DATA.md 참고 */
 export default {
   year: 2013,
   song: { title: '젠틀맨', artist: '싸이', note: '2013 가온 디지털 연간 1위' },
@@ -23,7 +23,7 @@ export default {
     bloom: 0.15,
     glow: 0.15,
   },
-  led: { text: '2013 은행동 · 으능정이 거리', from: '#ff5a7a', to: '#ffd23f' },
+  led: { text: '2013 문화의 거리', from: '#ff5a7a', to: '#ffd23f' },
   signs: [
     ['#d7262b', '#fff'],
     ['#f2c230', '#2b1b0e'],
@@ -33,8 +33,33 @@ export default {
   ],
   /** 간판 스타일: panel(아크릴 판) | flat(무광) | channel(어두운 바탕 + 빛나는 글자) */
   signStyle: ['panel', 'panel', 'panel', 'flat'],
-  /** 들어갈 수 없는 건물 1층 가게 이름 4곳 */
-  fillers: ['안경점', '신발 편집숍', '휴대폰 대리점', '액세서리'],
+  /**
+   * 거리 간판 (실존 브랜드 이름을 살짝 바꾼 패러디). 색은 실제 간판 느낌에 맞춘 근사값.
+   * 고증: 그 해에 실제로 있던 브랜드만. 2013은 화장품 로드숍 전성기
+   */
+  storefronts: {
+    conv: { name: 'GZ25', bg: '#ffffff', fg: '#0a64b4', style: 'panel', aframe: '1+1 행사' },
+    cloth: { name: 'SPOA', bg: '#141414', fg: '#ffffff', style: 'panel', aframe: 'F/W 신상 입고' },
+    karaoke: {
+      name: '슈퍼스타 노래연습장',
+      bg: '#1f5fae',
+      fg: '#ffe066',
+      style: 'panel',
+      aframe: '1시간 만원',
+    },
+    cos: { name: '애뛰드하우스', bg: '#f6b3c8', fg: '#5a2338', style: 'panel', aframe: '쿠션 팩트 세일' },
+    pcbang: { name: '레벨업 PC방', bg: '#111318', fg: '#6fb6ff', style: 'panel', aframe: '1시간 1,000원' },
+    phoneshop: { name: 'LTE 폰마트', bg: '#d7262b', fg: '#ffffff', style: 'panel', aframe: 'LTE 공짜폰' },
+    arcade: { name: '추억 오락실', bg: '#ff4f8b', fg: '#ffffff', style: 'panel' },
+    album: { name: '음반나라', bg: '#2b2b2b', fg: '#ffd23f', style: 'panel' },
+  },
+  /** 들어갈 수 없는 건물 1층 간판 4곳 */
+  fillers: [
+    { name: '업떡', bg: '#d71920', fg: '#ffffff', aframe: '업떡 세트' },
+    { name: '이니스프레', bg: '#1f6b3a', fg: '#ffffff' },
+    { name: '카페배네', bg: '#4a2c20', fg: '#f3e6d0', aframe: '아메리카노 3,500' },
+    { name: '파리바게또', bg: '#1d3c6e', fg: '#ffffff' },
+  ],
   /** 위층 세입자 (창문 시트지·돌출간판) */
   uppers: [
     '영어학원',
@@ -51,8 +76,7 @@ export default {
   /** 이 해에만 있는 가게 4곳 (src/interiors/shops2013.js) */
   shops: ['pcbang', 'phoneshop', 'arcade', 'album'],
   props: ['hotteok'],
-  busAd: 'LTE-A 개통 시작!',
-  /** 거리·가게에 붙는 포스터. 실존 인물 사진은 쓰지 않고 글자 디자인만 (초상권) */
+  /** 그 해 음악·드라마 포스터 (노래방·음반 매장 안에만). 실존 인물 사진은 쓰지 않고 글자 디자인만 (초상권) */
   posters: [
     { title: '젠틀맨', sub: '싸이', tag: 'NEW SINGLE', bg: '#111111', fg: '#ffd23f' },
     { title: '빠빠빠', sub: '크레용팝', tag: '직렬 5기통', bg: '#ff4f8b', fg: '#ffffff' },
@@ -60,7 +84,6 @@ export default {
     { title: '으르렁', sub: '엑소', tag: 'REPACKAGE', bg: '#e9e4d8', fg: '#1b1b1b' },
     { title: 'I GOT A BOY', sub: '소녀시대', tag: '정규 4집', bg: '#f2c230', fg: '#2b1b0e' },
     { title: '별에서 온 그대', sub: 'SBS 수목드라마', tag: 'COMING SOON', bg: '#0d1b3e', fg: '#c9b6ff' },
-    { title: 'LTE-A 개통', sub: '두 배 빠른 속도', tag: 'AD', bg: '#d7262b', fg: '#ffffff' },
   ],
   chatter: [
     '젠틀맨 춤 출 줄 알아?',

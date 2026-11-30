@@ -10,23 +10,32 @@ export const SHOPS = {
   cloth: { name: '그때그옷', full: '옷가게' },
   karaoke: { name: '별빛 노래방', full: '노래방' },
   cos: { name: '꽃피부', full: '화장품 가게' },
-  school: { name: '은행중학교', full: '학교' },
+  school: { name: '새빛중학교', full: '학교' },
   // 2013
   pcbang: { name: '레벨업 PC방', full: 'PC방' },
   phoneshop: { name: 'LTE 폰마트', full: '휴대폰 할인매장' },
   arcade: { name: '추억 오락실', full: '오락실' },
   album: { name: '음반나라', full: '음반 매장' },
   // 2020
-  pharmacy: { name: '은행 약국', full: '약국 · 공적 마스크' },
+  pharmacy: { name: '하나약국', full: '약국 · 공적 마스크' },
   bubbletea: { name: '흑당연구소', full: '흑당 버블티' },
   malatang: { name: '마라천국', full: '마라탕' },
   mealkit: { name: '집밥키트 24', full: '무인 밀키트' },
   // 2026
-  popup: { name: 'POP-UP 은행', full: '팝업스토어' },
+  popup: { name: 'POP-UP STORE', full: '팝업스토어' },
   photobooth: { name: '네컷하우스', full: '셀프 사진관' },
   icecream: { name: '얼음나라', full: '무인 아이스크림' },
   cardshop: { name: '카드던전', full: '카드샵' },
 };
+
+/**
+ * 그 해의 가게 정보 = 기본값(SHOPS) + 연도 데이터 storefronts(간판 이름·색 덮어쓰기)
+ * 예) 2020년 cos → { name: '오리브영', full: '화장품 가게', bg, fg, style, aframe }
+ */
+export const shopInfo = (key, Y) => ({
+  ...SHOPS[key],
+  ...((Y && Y.storefronts && Y.storefronts[key]) || {}),
+});
 
 export const COMMON_SHOPS = ['conv', 'cloth', 'karaoke', 'cos'];
 

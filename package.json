@@ -2,7 +2,7 @@
   "name": "nyearsago",
   "private": true,
   "version": "0.1.0",
-  "description": "그때 그 거리 — 연도별 대전 은행동을 걸으며 그 시절을 되돌아보는 웹앱",
+  "description": "그때 그 거리 — 연도별 번화가 거리를 걸으며 그 시절을 되돌아보는 웹앱",
   "type": "module",
   "scripts": {
     "dev": "vite",

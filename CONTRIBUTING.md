@@ -5,13 +5,13 @@
 - `main` — 항상 배포 가능한 상태. **직접 push 금지**, PR로만 머지 (머지되면 자동 배포)
 - 작업 브랜치는 `main`에서 따서 아래 이름으로:
 
-| 접두어 | 용도 | 예 |
-| --- | --- | --- |
-| `feat/` | 새 기능 | `feat/kakao-login` |
-| `fix/` | 버그 수정 | `fix/camera-clipping` |
-| `data/` | 연도 데이터·고증 | `data/year-2016` |
-| `art/` | 3D 모델·디자인 | `art/building-facades` |
-| `docs/` | 문서 | `docs/setup-guide` |
+| 접두어  | 용도             | 예                     |
+| ------- | ---------------- | ---------------------- |
+| `feat/` | 새 기능          | `feat/kakao-login`     |
+| `fix/`  | 버그 수정        | `fix/camera-clipping`  |
+| `data/` | 연도 데이터·고증 | `data/year-2016`       |
+| `art/`  | 3D 모델·디자인   | `art/building-facades` |
+| `docs/` | 문서             | `docs/setup-guide`     |
 
 ```bash
 git switch main && git pull
@@ -45,14 +45,14 @@ docs: README 실행 방법 보강
 
 파일이 영역별로 나뉘어 있어서 담당을 나누면 충돌이 거의 없습니다.
 
-| 영역 | 주로 건드리는 파일 |
-| --- | --- |
-| 월드/3D | `src/world/*`, `src/data/buildings.js` |
-| 아바타/의상 | `src/actors/avatar.js`, `src/data/items.js` |
+| 영역             | 주로 건드리는 파일                                          |
+| ---------------- | ----------------------------------------------------------- |
+| 월드/3D          | `src/world/*`, `src/data/buildings.js`                      |
+| 아바타/의상      | `src/actors/avatar.js`, `src/data/items.js`                 |
 | 연도 데이터·고증 | `src/data/years/*.js` (연도별로 파일이 달라 병렬 작업 가능) |
-| UI/인벤토리 | `src/ui/*`, `src/styles.css`, `index.html` |
-| 가게 실내 | `src/interiors/*` (가게별 객체라 병렬 작업 가능) |
-| 게임 로직 | `src/game.js`, `src/actors/actors.js`, `src/systems/*` |
+| UI/인벤토리      | `src/ui/*`, `src/styles.css`, `index.html`                  |
+| 가게 실내        | `src/interiors/*` (가게별 객체라 병렬 작업 가능)            |
+| 게임 로직        | `src/game.js`, `src/actors/actors.js`, `src/systems/*`      |
 
 `src/game.js`와 `src/core/*`는 여러 영역이 의존하니 크게 바꿀 땐 이슈로 먼저 공유해 주세요.
 

@@ -3,11 +3,11 @@ import { mergeStatic } from '../core/merge.js';
 import { GROUND, uvMeters, facadeMaterial, windowGridTex, texCanvas } from './textures.js';
 
 /*
- * 연도와 무관한 은행동 거리 (1 단위 = 1m). 전부 streetRoot 아래 → 가게에 들어가면 통째로 숨김.
+ * 연도와 무관한 거리 (1 단위 = 1m). 전부 streetRoot 아래 → 가게에 들어가면 통째로 숨김.
  *
- *   으능정이 거리: 차 없는 보행자 거리, 폭 약 14m (z −7.2 ~ 7.2), 길이 x −34 ~ 35
- *   스카이로드: 높이 약 18~20m 기둥 + 폭 13m LED 천장 (실제는 214m, 여기선 60m 구간)
- *   서쪽 끝(x < −34) 학교 · 동쪽 끝(x > 36.5) 차도(중앙로 느낌) · 가운데 교차 골목(x −4.9 ~ 4.9)
+ *   메인 거리: 차 없는 보행자 거리, 폭 약 14m (z −7.2 ~ 7.2), 길이 x −34 ~ 35
+ *   LED 아케이드: 높이 약 18m 기둥 + 폭 13m LED 천장
+ *   서쪽 끝(x < −34) 학교 · 동쪽 끝(x > 36.5) 차도 · 가운데 교차 골목(x −4.9 ~ 4.9)
  */
 export const FRONT_Z = 7.2; // 건물 정면 위치
 export const streetRoot = new THREE.Group();
@@ -162,7 +162,7 @@ streetClickables.push(schoolBody);
 export const schoolBodyMesh = schoolBody;
 export const SCHOOL_DOOR = { x: -32.4, z: 0 };
 
-/* ---------- 스카이로드 (기둥 + 트러스 + LED 천장) ---------- */
+/* ---------- LED 아케이드 (기둥 + 트러스 + LED 천장) ---------- */
 const steel = mat(0x8a8f94, { roughness: 0.45, metalness: 0.7 });
 export const CANOPY_POSTS = [];
 for (let x = -30; x <= 30; x += 12) {
@@ -370,27 +370,52 @@ for (let i = 0; i < 26; i++) {
   backBlock(Math.cos(a) * rad, Math.sin(a) * rad, 22, 12, 45 + r() * 40);
 }
 
-/* ---------- 버스 정류장 (광고판은 연도별) ---------- */
+/* ---------- 버스 정류장 (노선도) ---------- */
 export const bus = add(new THREE.Group());
 bus.position.set(35.2, 0, -5.2);
 bus.rotation.y = Math.PI / 2;
-bus.userData.keep = true;
 bus.add(
   mesh(new THREE.BoxGeometry(3.6, 0.12, 1.5), mat(0x3e4a55, { metalness: 0.4, roughness: 0.4 }), 0, 2.6, 0),
 );
 [-1.7, 1.7].forEach((x) => bus.add(mesh(new THREE.BoxGeometry(0.08, 2.6, 0.08), steel, x, 1.3, -0.6)));
 bus.add(mesh(new THREE.BoxGeometry(3, 0.08, 0.4), woodMat, 0, 0.5, -0.4));
-
-/* ---------- 광고탑 (포스터는 연도별로 yearWorld가 붙임) ---------- */
-export const POSTER_COLUMNS = [
-  [-31, 4.2],
-  [31.5, -4.2],
-];
-POSTER_COLUMNS.forEach(([x, z]) => {
-  add(mesh(new THREE.CylinderGeometry(0.75, 0.75, 3, 20), mat(0x6d7072), x, 1.5, z));
-  add(mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.25, 20), mat(0x3f4244, { metalness: 0.5 }), x, 3.1, z));
-  block(x, z, 1.6, 1.6);
+const routeTex = texCanvas(256, 320, (g, w, h) => {
+  g.fillStyle = '#f4f4f0';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1f5fae';
+  g.fillRect(0, 0, w, 46);
+  g.fillStyle = '#ffffff';
+  g.font = '28px "Noto Sans KR", sans-serif';
+  g.fillText('버스 노선도', 16, 33);
+  ['#1f5fae', '#2f9e5e', '#e2683c'].forEach((c, i) => {
+    g.strokeStyle = c;
+    g.lineWidth = 8;
+    g.beginPath();
+    g.moveTo(30, 80 + i * 70);
+    g.lineTo(226, 80 + i * 70 + (i - 1) * 20);
+    g.stroke();
+    for (let k = 0; k < 5; k++) {
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(30 + k * 49, 80 + i * 70 + ((i - 1) * 20 * k) / 4, 7, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+    }
+  });
 });
+const route = mesh(
+  new THREE.PlaneGeometry(1.1, 1.4),
+  new THREE.MeshStandardMaterial({ map: routeTex, roughness: 0.5 }),
+  1.4,
+  1.5,
+  -0.6,
+  false,
+);
+route.rotation.y = Math.PI / 2;
+bus.add(route);
+
+/** (예전 광고탑 자리 — 거리 포스터를 없애서 비어 있음) */
+export const POSTER_COLUMNS = [];
 
 export const STATIC_COLLIDERS = streetColliders.length;
 

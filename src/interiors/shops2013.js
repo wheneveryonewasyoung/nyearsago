@@ -1,5 +1,5 @@
 import { rnd, esc } from '../core/utils.js';
-import { SHOPS } from '../data/shops.js';
+import { shopName, wallColors } from '../core/shop.js';
 import { npcs, say } from '../actors/actors.js';
 import { menu, notice, addItem, playerSay, later } from '../ui/menus.js';
 import { openModal, setModalBody, modal } from '../ui/modal.js';
@@ -20,7 +20,7 @@ export const pcbang = {
   chatter: () => ['한 판만 더…', '야 갱 와줘!!', '사장님 여기 라면이요~'],
   build(ctx) {
     const { kit, d } = ctx;
-    kit.wallSign(SHOPS.pcbang.name, '#111318', '#6fb6ff', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('pcbang'), ...wallColors('pcbang', '#111318', '#6fb6ff'), 0, 3.4, 4, 0.7);
     for (let i = 0; i < 4; i++) kit.pc(-4.2 + i * 2.1, kit.backZ + 0.6);
     const seat = kit.pc(-3.1, -0.4);
     kit.pc(-1, -0.4);
@@ -65,7 +65,7 @@ export const pcbang = {
           ],
           btn: '주문',
           onPick: (r) => {
-            addItem(r.name, SHOPS.pcbang.name);
+            addItem(r.name, shopName('pcbang'));
             staffSay('자리 번호 말씀해 주세요~');
           },
         }),
@@ -107,7 +107,7 @@ export const phoneshop = {
           ],
           btn: '개통',
           onPick: (r) => {
-            addItem(r.name, SHOPS.phoneshop.name);
+            addItem(r.name, shopName('phoneshop'));
             staffSay('개통 완료! 케이스 서비스로 드릴게요');
           },
         }),
@@ -121,10 +121,10 @@ export const phoneshop = {
       act: () =>
         notice(
           '개통 상담',
-          `${SHOPS.phoneshop.name} · 2013년`,
+          `${shopName('phoneshop')} · 2013년`,
           '<div class="rows"><div class="row"><div class="t"><b>LTE 무제한 요금제</b><span>24개월 약정 시 기기값 할인 · 부가서비스 3개월 유지</span></div></div><div class="row"><div class="t"><b>번호이동 혜택</b><span>사은품 보조배터리 증정</span></div></div></div>',
           '사은품 받기',
-          () => addItem('보조배터리 (사은품)', SHOPS.phoneshop.name),
+          () => addItem('보조배터리 (사은품)', shopName('phoneshop')),
         ),
     });
   },
@@ -191,7 +191,7 @@ export const arcade = {
   chatter: () => ['동전 좀 바꿔 와', '이번 판 신기록 각', '펌프 같이 하자!'],
   build(ctx) {
     const { kit } = ctx;
-    kit.wallSign(SHOPS.arcade.name, '#ff4f8b', '#ffffff', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('arcade'), ...wallColors('arcade', '#ff4f8b', '#ffffff'), 0, 3.4, 4, 0.7);
     const pump = kit.machine(-3.5, kit.backZ + 0.6, 0xff4f8b, 0xffe066);
     kit.box(1.8, 0.1, 1.6, 0x333333, -3.5, 0.05, kit.backZ + 2, { block: false }); // 발판
     ['#ff4f8b', '#4fc3f7', '#ffe066', '#7cf37c'].forEach((c, i) =>
@@ -245,7 +245,7 @@ export const arcade = {
       label: '동전 교환기',
       verb: '교환',
       mesh: changer,
-      act: () => addItem('오락실 코인 10개', SHOPS.arcade.name),
+      act: () => addItem('오락실 코인 10개', shopName('arcade')),
     });
   },
 };
@@ -258,7 +258,7 @@ export const album = {
   chatter: () => ['포토카드 누구 나왔어?', '이번 앨범 버전 몇 개야?', '초도 물량 다 나갔대'],
   build(ctx) {
     const { kit, Y } = ctx;
-    kit.wallSign(SHOPS.album.name, '#2b2b2b', '#ffd23f', 0, 3.4, 4, 0.7);
+    kit.wallSign(shopName('album'), ...wallColors('album', '#2b2b2b', '#ffd23f'), 0, 3.4, 4, 0.7);
     const shelf = kit.shelf(-3, kit.backZ + 0.45, 3.4, {
       goods: [0xe9e4d8, 0x111111, 0xf2c230, 0xff4f8b, 0x2b4c7e],
     });
@@ -289,7 +289,7 @@ export const album = {
           btn: '사기',
           onPick: (r) => {
             const card = rnd(['A', 'B', 'C', 'D', '스페셜']);
-            addItem(`${r.name} (포토카드 ${card} 버전)`, SHOPS.album.name);
+            addItem(`${r.name} (포토카드 ${card} 버전)`, shopName('album'));
             playerSay(card === '스페셜' ? '헉 스페셜 카드!!' : '포카 뭐 나왔지…');
           },
         }),
