@@ -17,10 +17,11 @@ export const SHOPS = {
   arcade: { name: '추억 오락실', full: '오락실' },
   album: { name: '음반나라', full: '음반 매장' },
   // 2020
-  pharmacy: { name: '은행 약국', full: '약국 · 공적 마스크' },
-  bubbletea: { name: '흑당연구소', full: '흑당 버블티' },
-  malatang: { name: '마라천국', full: '마라탕' },
-  mealkit: { name: '집밥키트 24', full: '무인 밀키트' },
+  // 2020 — 그 시절 유행 가게 이름 느낌의 가상 상호 (실존 상호 아님)
+  pharmacy: { name: '은행중앙약국', full: '약국 · 공적 마스크' },
+  bubbletea: { name: '흑당공방', full: '흑당 버블티' },
+  malatang: { name: '홍마라탕', full: '마라탕' },
+  mealkit: { name: '오늘밀키트 24', full: '무인 밀키트' },
   // 2026
   popup: { name: 'POP-UP 은행', full: '팝업스토어' },
   photobooth: { name: '네컷하우스', full: '셀프 사진관' },
