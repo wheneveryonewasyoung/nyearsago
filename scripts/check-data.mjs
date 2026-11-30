@@ -4,7 +4,7 @@ import { YEARS, YEAR_LIST } from '../src/data/years/index.js';
 import { ITEMS, getItem } from '../src/data/items.js';
 import { SHOPS, COMMON_SHOPS } from '../src/data/shops.js';
 
-const PROPS = ['hotteok', 'distancing', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
+const PROPS = ['hotteok', 'distancing', 'checkin2020', 'delivery2020', 'banners2020', 'scooters', 'kiosk']; // src/world/props.js 와 맞출 것
 const REQUIRED = ['year', 'song', 'chart', 'scene', 'led', 'signs', 'shops', 'busAd', 'posters', 'chatter', 'greet', 'names', 'npcLooks', 'school', 'conv', 'cosmetics', 'bgm'];
 const errors = [];
 const err = (y, m) => errors.push(`[${y}] ${m}`);
